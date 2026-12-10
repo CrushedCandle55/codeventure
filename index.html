@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<!-- web-design-humanizer-ignore-file: U4 — paint tools and the full-screen button are instrument controls, not marketing CTAs. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROB0150 課堂燈環 · 積木貼士</title>
+<style>
+  /* Local system faces, verified in the rendered pages. */
+  @font-face { font-family: "Futura";      src: local("Futura");      font-display: swap; }
+  @font-face { font-family: "Avenir Next"; src: local("Avenir Next"); font-display: swap; }
+  @font-face { font-family: "Menlo";       src: local("Menlo");       font-display: swap; }
+
+  :root {
+    --ground: #E6EAE4;
+    --ink: #16231E;
+    --muted: #45564E;
+    --accent: #8A5A0B;
+    --mat: #1B2A24;
+    --mat-ink: #F6F3EA;
+    --mat-muted: #A9B9AE;
+    --panel: #F2F1E9;
+    --line: #B9C2B7;
+    --mk-basic: #2E6FA8;
+    --mk-neo: #0F7A74;
+    --mk-logic: #7D4C97;
+    --radius-panel: 14px;
+    --radius-control: 6px;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Avenir Next", Avenir, "PingFang TC", sans-serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 48px) 56px;
+  }
+
+  .masthead, .bench, .bench-note { max-width: 1240px; margin-inline: auto; }
+  .masthead { margin-bottom: clamp(20px, 3vw, 32px); }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .makecode-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: var(--mat-ink);
+    font-size: .8rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .bench-tag {
+    margin: 0;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .72rem;
+    color: var(--accent);
+  }
+  .lang {
+    min-height: 44px;
+    min-width: 60px;
+    padding: 6px 12px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  h1 {
+    font-family: Futura, "Avenir Next", "PingFang TC", sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+    line-height: 1.08;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+    max-width: 24ch;
+    margin: .5rem 0 0;
+  }
+
+  .stepper { max-width: 1240px; margin: 0 auto clamp(18px, 3vw, 26px); }
+  .stepper ol {
+    display: flex;
+    gap: clamp(10px, 2.5vw, 28px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stepper li { flex: 1 1 0; min-width: 0; }
+  .step-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 2px 0;
+    border: 0;
+    border-top: 2px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    text-align: left; /* web-design-humanizer-ignore: L3 — stepper labels align beside their number */
+    cursor: pointer;
+  }
+  .step-btn:hover { border-top-color: var(--accent); color: var(--ink); }
+  .step-btn.is-current { border-top-color: var(--accent); color: var(--ink); }
+  .step-num {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.65rem;
+    height: 1.65rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .72rem;
+  }
+  .step-btn.is-current .step-num { background: var(--accent); border-color: var(--accent); color: #FFF; }
+  .step-btn.is-done .step-done { opacity: 1; }
+  .step-done { margin-left: auto; color: var(--accent); font-weight: 700; opacity: 0; }
+
+  .bench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(300px, .85fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: start;
+  }
+  .board-bay {
+    background: var(--mat);
+    border: 1px solid #0F1713;
+    border-radius: var(--radius-panel);
+    padding: clamp(12px, 2vw, 20px);
+  }
+  .board-top { display: flex; align-items: flex-start; gap: 12px; }
+  .ruler {
+    flex: 1;
+    height: 10px; /* web-design-humanizer-ignore: U3 — decorative ruler, not a control */
+    margin: 6px 6px 10px;
+    background: repeating-linear-gradient(90deg, rgba(169, 185, 174, .5) 0 1px, transparent 1px 24px); /* web-design-humanizer-ignore: C3 — ruler ticks, not a CTA fill */
+  }
+  .full-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--mat-muted);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--mat-ink);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    text-align: center; /* web-design-humanizer-ignore: L3 — center the single glyph in a square control */
+    cursor: pointer;
+  }
+  .canvas-wrap { display: flex; align-items: center; justify-content: center; min-height: 0; }
+
+  /* Full screen keeps the three rows in place: top bar, board, tools. The board only scales, never shifts. */
+  .board-bay:fullscreen, .board-bay:-webkit-full-screen, .board-bay.immersive {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 10px;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    padding: clamp(12px, 2vw, 24px);
+    border: 0;
+    border-radius: 0;
+    background: var(--mat);
+    overflow: hidden;
+  }
+  .board-bay.immersive { position: fixed; inset: 0; z-index: 50; }
+  .board-bay:fullscreen .canvas-wrap canvas,
+  .board-bay:-webkit-full-screen .canvas-wrap canvas,
+  .board-bay.immersive .canvas-wrap canvas {
+    width: min(100%, calc(100vh - 11rem));
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+    border-radius: var(--radius-control);
+  }
+  .bay-caption {
+    margin: 8px 0 0;
+    color: var(--mat-muted);
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .68rem;
+    text-align: center; /* web-design-humanizer-ignore: L3 — short silkscreen-style board caption */
+  }
+
+  .paint-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #31423A;
+  }
+  .paint-label {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--mat-ink);
+    font-size: .85rem;
+    font-weight: 700;
+  }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch {
+    width: 44px;
+    height: 44px;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    cursor: pointer;
+  }
+  .swatch span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--sw);
+    border: 1px solid rgba(0,0,0,.35);
+  }
+  .swatch[data-armed="true"] { border-color: var(--mat-ink); }
+  .swatch.off span { background: repeating-linear-gradient(45deg, #cfd5cf 0 5px, #9aa69d 5px 10px); }
+  .custom {
+    width: 52px;
+    height: 44px;
+    padding: 2px;
+    background: var(--ground);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  .clear {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--mat-muted);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--mat-ink);
+    font: inherit;
+    font-size: .8rem;
+    cursor: pointer;
+  }
+
+  .tips {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    padding: clamp(18px, 3vw, 26px);
+  }
+  .tips h2 {
+    font-family: Futura, "Avenir Next", "PingFang TC", sans-serif;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    margin: 0 0 8px;
+  }
+  .tips h3 { font-size: .82rem; margin: 24px 0 6px; }
+  .extension { margin: 0 0 8px; font-size: .8rem; color: var(--muted); }
+  .hint-intro {
+    margin: 0 0 18px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--accent);
+    background: var(--ground);
+    font-size: .78rem;
+    color: var(--ink);
+  }
+  .step-kicker {
+    margin: 0 0 4px;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .68rem;
+    letter-spacing: .05em;
+    color: var(--accent);
+  }
+  .step-lede { margin: 0 0 16px; font-size: .88rem; color: var(--ink); }
+  .step-note { margin: 12px 0 0; font-size: .76rem; color: var(--muted); }
+  .readout {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    margin: 0 0 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--ground);
+    font-size: .8rem;
+    color: var(--muted);
+  }
+  .readout output {
+    font-family: Futura, "Avenir Next", "PingFang TC", sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .readout output.is-empty {
+    font-family: "Avenir Next", Avenir, "PingFang TC", sans-serif;
+    font-size: .84rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .checklist { list-style: none; margin: 10px 0 0; padding: 0; font-size: .82rem; }
+  .checklist li { display: flex; gap: 9px; align-items: baseline; padding: 5px 0; }
+  .checklist li::before {
+    content: "□";
+    flex: none;
+    font-family: Menlo, "PingFang TC", monospace;
+    color: var(--line);
+  }
+  .checklist li.is-done::before { content: "✓"; color: var(--accent); font-weight: 700; }
+  .checklist li.is-done { color: var(--muted); }
+  .step-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .step-nav-btn {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: var(--mat-ink);
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .step-nav-btn.ghost { background: transparent; color: var(--accent); }
+  .step-nav-btn.ghost:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
+  .makecode-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 16px;
+    padding: 8px 16px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: var(--mat-ink);
+    font-size: .84rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  body[data-step="1"] .swatches,
+  body[data-step="1"] .custom,
+  body[data-step="1"] .clear { display: none; }
+  body[data-step="3"] .swatches,
+  body[data-step="3"] .custom,
+  body[data-step="3"] .clear { display: none; }
+
+  /* Block builder: a palette, a workspace, and MakeCode-shaped nodes. */
+  .builder { display: grid; gap: 14px; margin: 4px 0 0; }
+  .builder-label {
+    margin: 0 0 6px;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .68rem;
+    color: var(--accent);
+  }
+  .palette {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-control);
+    background: var(--ground);
+  }
+  .pal-block {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 6px 11px;
+    border: 0;
+    border-radius: 4px;
+    color: #FFFFFF;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .7rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left; /* web-design-humanizer-ignore: L3 — block label sits beside its add glyph */
+    cursor: grab;
+    touch-action: none;
+  }
+  .pal-block:active { cursor: grabbing; }
+  .pal-plus { font-size: .9rem; opacity: .8; }
+  .pal-basic { background: var(--mk-basic); }
+  .pal-neo { background: var(--mk-neo); }
+  .pal-loops { background: #008A00; }
+  .pal-logic { background: var(--mk-logic); }
+
+  .ws-wrap {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: #E9EBE4;
+    overflow: hidden;
+  }
+  .ws-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .68rem;
+    color: var(--muted);
+  }
+  .ws-reset {
+    min-height: 44px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: .68rem;
+    cursor: pointer;
+  }
+  .ws-reset:hover { border-color: var(--accent); color: var(--ink); }
+  .ws-hat {
+    width: fit-content;
+    margin: 10px 10px 0;
+    padding: 7px 14px;
+    border-radius: 1rem 1rem 4px 4px;
+    background: var(--mk-basic);
+    color: #FFFFFF;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .7rem;
+    font-weight: 700;
+  }
+  .ws {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    min-height: 72px;
+    padding: 10px;
+  }
+  .ws-setup { display: grid; gap: 0; padding: 6px 10px 0; }
+  .ws-setup .mkblock { margin-top: .35rem; }
+  .ws-row .slot-input {
+    width: auto;
+    min-width: 2.6rem;
+    max-width: 7rem;
+    min-height: 44px;
+    padding: .2rem .4rem;
+  }
+  .ws-row .slot-input[data-field="color"] { max-width: 8.5rem; }
+  .ws-row .slot-input[data-field="condition"] { min-width: 6rem; max-width: 9rem; }
+  .ws-else-label {
+    margin: 2px 6px 4px;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .68rem;
+    color: rgba(255, 255, 255, .92);
+  }
+  .ws-block.is-dragging { opacity: 0.4; }
+  .ws-block .ws-row .ws-tools { padding: 2px 0; }
+  .dropzone.drop-hot {
+    outline: 2px dashed var(--accent);
+    outline-offset: 2px;
+    background: rgba(138, 90, 11, .07);
+  }
+  .ws-empty {
+    margin: 0 10px 10px;
+    font-size: .72rem;
+    color: var(--muted);
+  }
+  .ws-empty[hidden] { display: none; }
+  .ws-block {
+    --bgc: var(--mk-neo);
+    position: relative;
+    border-radius: 4px;
+    background: var(--bgc);
+    color: #FFFFFF;
+  }
+  .ws-block.cat-basic { --bgc: var(--mk-basic); }
+  .ws-block.cat-loops { --bgc: #008A00; }
+  .ws-block.cat-logic { --bgc: var(--mk-logic); }
+  .ws-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-height: 46px;
+    padding: 3px 5px 3px 8px;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .7rem;
+    line-height: 1.35;
+  }
+  .ws-row .slot-input { font-size: .7rem; }
+  .ws-tools { display: flex; gap: 2px; margin-left: auto; }
+  .ws-tools button {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, .18);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: .82rem;
+    line-height: 1;
+    cursor: pointer; /* web-design-humanizer-ignore: U3 — dense block chrome; palette and block rows remain 44px targets */
+  }
+  .ws-tools button:hover { background: rgba(0, 0, 0, .34); }
+  .ws-handle { cursor: grab; touch-action: none; }
+  .ws-handle:active { cursor: grabbing; }
+  .ws-block .ws-body {
+    display: grid;
+    gap: 5px;
+    align-content: start;
+    min-height: 48px;
+    margin: 0 7px 6px 18px;
+    padding: 6px 6px 6px 9px;
+    border-left: 3px solid rgba(0, 0, 0, .28);
+    border-radius: 0 4px 4px 0;
+    background: rgba(0, 0, 0, .14);
+  }
+  .ws-body:empty::after {
+    content: attr(data-empty);
+    align-self: center;
+    padding: 4px 2px;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .64rem;
+    color: rgba(255, 255, 255, .78);
+  }
+  .ws-block .ws-body .ws-block { border-radius: 4px; }
+  .ws-block .ws-body .ws-row { min-height: 44px; }
+  .ws-body .ws-body { margin-left: 14px; }
+  .drag-ghost {
+    position: fixed;
+    z-index: 90;
+    max-width: 300px;
+    pointer-events: none;
+    opacity: .92;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .28));
+  }
+  .ws-check {
+    margin: 8px 10px 10px;
+    font-size: .72rem;
+    color: #8A211A;
+  }
+  .ws-check:empty { display: none; }
+
+  /* MakeCode-shaped blocks: tab on top, notch below, editable white inputs. */
+  .blocks { display: grid; gap: 6px; padding-top: 6px; }
+  .mkblock {
+    --bgc: var(--mk-neo);
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: .45rem;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .16));
+  }
+  .mkblock::before {
+    content: "";
+    position: absolute;
+    top: -.4rem;
+    left: 1.4rem;
+    width: 1.6rem;
+    height: .45rem;
+    border-radius: .3rem .3rem 0 0;
+    background: var(--bgc);
+  }
+  .mkblock::after {
+    content: "";
+    position: absolute;
+    bottom: -.35rem;
+    left: 1.4rem;
+    width: 1.6rem;
+    height: .45rem;
+    border-radius: 0 0 .3rem .3rem;
+    background: var(--panel);
+    border-top: 2px solid rgba(0, 0, 0, .12);
+  }
+  .mkblock.nested { margin-left: 1.15rem; }
+  .mkblock.hat::before { display: none; }
+  .mkblock.hat .mkbody { border-radius: 1.2rem 1.2rem .25rem .25rem; }
+  .mkblock.mk-basic { --bgc: var(--mk-basic); }
+  .mkblock.mk-neo { --bgc: var(--mk-neo); }
+  .mkblock.mk-logic { --bgc: var(--mk-logic); }
+  .mkblock.mk-loops { --bgc: #008A00; }
+  .mkblock.compact { width: 100%; }
+  .mkblock.compact .mkbody { gap: .22rem; padding: .42rem .5rem; font-size: .66rem; }
+  .mkblock.compact .slot-input { padding-inline: .35rem; }
+  .mkblock.compact input[type="number"] { width: 3.2rem; min-width: 2.8rem; }
+  .mkblock.compact .fixed-value { padding-inline: .35rem; }
+  .mk-c-block {
+    position: relative;
+    width: min(100%, 24rem);
+    margin: .55rem 0 .45rem;
+    padding: .5rem;
+    border-radius: .65rem;
+    background: #008A00;
+    color: #FFFFFF;
+    filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .16));
+  }
+  .mk-c-block::before, .mk-c-block::after {
+    content: "";
+    position: absolute;
+    left: 1.15rem;
+    width: 1.5rem;
+    height: .42rem;
+    background: #008A00;
+  }
+  .mk-c-block::before { top: -.25rem; border-radius: .3rem .3rem 0 0; }
+  .mk-c-block::after { bottom: -.25rem; border-radius: 0 0 .3rem .3rem; }
+  .mk-c-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.6rem;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .72rem;
+    line-height: 1.4;
+  }
+  .mk-c-head .slot-input { flex: 0 1 4.5rem; }
+  .mk-c-body {
+    min-height: 3rem;
+    margin: .35rem 0 0 1.15rem;
+    padding: .3rem .45rem;
+    border-left: 3px solid rgba(0,0,0,.2);
+    border-radius: 0 .3rem .3rem 0;
+    background: rgba(255,255,255,.14);
+  }
+  .mk-c-body .mkblock { margin-top: .15rem; }
+  .mk-c-body .mkblock::before,
+  .mk-c-body .mkblock::after { display: none; }
+  .mk-c-body .mkbody { min-height: 2.35rem; }
+  .mkbody {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2.75rem;
+    padding: .5rem .75rem;
+    border-radius: .25rem;
+    background: var(--bgc);
+    color: #FFFFFF;
+    font-family: Menlo, "PingFang TC", monospace;
+    font-size: .72rem;
+    line-height: 1.4;
+  }
+  .var-chip {
+    flex: none;
+    padding: .15rem .5rem;
+    border-radius: .25rem;
+    background: rgba(0, 0, 0, .22);
+    color: #FFFFFF;
+    font-weight: 700;
+  }
+  .fixed-value {
+    display: inline-block;
+    padding: .2rem .6rem;
+    border-radius: .25rem;
+    background: #FFFFFF; /* web-design-humanizer-ignore: C6 — MakeCode value chip, not a section background */
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .slot {
+    display: inline-block;
+    min-width: 3rem;
+    padding: .2rem .55rem;
+    border: 1px dashed rgba(255, 255, 255, .65);
+    border-radius: .25rem;
+    color: rgba(255, 255, 255, .82);
+  }
+  .slot-input {
+    min-width: 2.75rem;
+    max-width: 9rem;
+    min-height: 44px;
+    padding: .25rem .55rem;
+    border: 1px solid rgba(0, 0, 0, .25);
+    border-radius: .25rem;
+    background: #FFFFFF; /* web-design-humanizer-ignore: C6 — MakeCode editable value slot, not a section background */
+    color: var(--ink);
+    font: inherit;
+    font-size: .72rem;
+    line-height: 1.4;
+  }
+  .slot-input[type="number"] { width: 4.2rem; min-width: 3.5rem; }
+  .slot-input.boolean-slot {
+    width: 8rem;
+    min-width: 8rem;
+    max-width: 9rem;
+    padding-inline: 1rem;
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+    background: #006F73;
+    color: #FFFFFF;
+    text-align: center; /* web-design-humanizer-ignore: L3 — center a boolean value inside MakeCode's hexagonal socket */
+  }
+  .slot-input[aria-invalid="true"] { border: 2px solid #B3261E; background: #FFF4F2; }
+  .input-help { min-height: 1.4em; margin: 4px 0 0; color: #8A211A; font-size: .75rem; }
+  .input-help:empty { display: none; }
+  .block-hint { margin: 8px 0 0; padding: 6px 0 0; border-top: 1px dashed var(--line); font-size: .78rem; color: var(--muted); }
+
+  .task-list { margin: 0; padding-left: 1.25rem; font-size: .8rem; color: var(--muted); }
+  .task-list li { padding: 4px 0; }
+  .task-tick { display: none; margin-left: .5rem; color: var(--accent); font-weight: 700; }
+  .task-list li.done .task-tick { display: inline; }
+  .tip-line { margin: 14px 0 0; font-size: .78rem; color: var(--muted); }
+
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .bench-note {
+    margin-top: 28px;
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+    font-size: .82rem;
+    color: var(--muted);
+    max-width: 78ch;
+  }
+  .bench-note strong { color: var(--ink); }
+
+  @media (min-width: 901px) and (max-height: 950px) {
+    .board-bay:not(:fullscreen):not(.immersive) .canvas-wrap canvas {
+      width: min(100%, clamp(420px, calc(100vh - 24.5rem), 640px));
+    }
+  }
+  @media (max-width: 900px) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .topline { flex-wrap: wrap; gap: 8px; }
+    .bench-tag { flex: 1 1 100%; max-width: none; line-height: 1.4; }
+    .head-actions { margin-left: auto; }
+    .makecode-link { white-space: nowrap; }
+    .step-btn { gap: 6px; padding: 6px 8px; font-size: .72rem; }
+    .step-num { width: 1.45rem; height: 1.45rem; font-size: .66rem; }
+    .board-bay { padding: 12px; }
+    .tips { padding: 16px; }
+    .mkbody { font-size: .64rem; gap: .24rem; }
+    .slot-input { min-width: 2.4rem; max-width: 5.5rem; min-height: 44px; }
+    .slot-input[data-input-key="color"],
+    .slot-input[data-input-key="loopColor"] { width: 5rem; max-width: 5rem; }
+    .fixed-value { padding-inline: .4rem; }
+    .mk-c-head { font-size: .68rem; }
+    .board-bay:fullscreen .canvas-wrap canvas,
+    .board-bay:-webkit-full-screen .canvas-wrap canvas,
+    .board-bay.immersive .canvas-wrap canvas {
+      width: min(100%, calc(100vh - 15rem));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="topline">
+    <p class="bench-tag" data-i18n="tag">元朗商會中學 · 互動體驗堂 · 電腦科 代碼探索</p>
+    <div class="head-actions">
+      <a class="makecode-link" href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer" data-i18n="openMakeCode">去 MakeCode</a>
+      <button type="button" class="lang" id="lang" aria-label="Switch to English">EN</button>
+    </div>
+  </div>
+  <h1 data-i18n="title">撳一粒 LED，睇下程式點寫。</h1>
+</header>
+
+<nav class="stepper" aria-label="學習步驟" data-i18n-aria="stepperAria">
+  <ol>
+    <li>
+      <button type="button" class="step-btn" data-goto="1" aria-current="step">
+        <span class="step-num">1</span><span data-i18n="stepName1">搵 index</span>
+        <span class="step-done" aria-hidden="true">✓</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="step-btn" data-goto="2">
+        <span class="step-num">2</span><span data-i18n="stepName2">轉顏色</span>
+        <span class="step-done" aria-hidden="true">✓</span>
+      </button>
+    </li>
+    <li>
+      <button type="button" class="step-btn" data-goto="3">
+        <span class="step-num">3</span><span data-i18n="stepName3">用積木</span>
+        <span class="step-done" aria-hidden="true">✓</span>
+      </button>
+    </li>
+  </ol>
+</nav>
+
+<main class="bench">
+  <section class="board-bay" aria-labelledby="paintLabel">
+    <div class="board-top">
+      <div class="ruler" aria-hidden="true"></div>
+      <button type="button" class="full-btn" id="fullscreen" data-i18n-aria="fullscreenAria" aria-label="將電路板切換到全螢幕">⤢</button>
+    </div>
+    <div class="paint-bar">
+      <p class="paint-label" id="paintLabel" data-i18n="pickFirst" aria-live="polite">先揀顏色，再撳 LED 上色。</p>
+      <div class="swatches" id="swatches" role="group" aria-labelledby="paintLabel">
+        <button type="button" class="swatch" data-color="#E74C3C" style="--sw:#E74C3C" data-armed="true" aria-pressed="true" data-i18n-aria="red" aria-label="紅色"><span></span></button>
+        <button type="button" class="swatch" data-color="#2ECC71" style="--sw:#2ECC71" aria-pressed="false" data-i18n-aria="green" aria-label="綠色"><span></span></button>
+        <button type="button" class="swatch" data-color="#3498DB" style="--sw:#3498DB" aria-pressed="false" data-i18n-aria="blue" aria-label="藍色"><span></span></button>
+        <button type="button" class="swatch" data-color="#F1C40F" style="--sw:#F1C40F" aria-pressed="false" data-i18n-aria="yellow" aria-label="黃色"><span></span></button>
+        <button type="button" class="swatch" data-color="#FFFFFF" style="--sw:#FFFFFF" aria-pressed="false" data-i18n-aria="white" aria-label="白色"><span></span></button>
+        <button type="button" class="swatch off" data-color="" aria-pressed="false" data-i18n-aria="off" aria-label="熄咗"><span></span></button>
+      </div>
+      <input type="color" class="custom" id="custom" value="#E74C3C" data-i18n-aria="custom" aria-label="自揀顏色">
+      <button type="button" class="clear" id="clear" data-i18n="clear">清晒</button>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="ring" tabindex="0" role="application" data-i18n-aria="boardAria" aria-label="24 粒 RGB LED 圓形板"></canvas>
+    </div>
+    <div class="board-foot">
+    <p class="bay-caption" data-i18n="boardCaption">24 粒 RGB LED · micro:bit 插座 · A / B 掣 · P0 P1 P2 3V GND</p>
+    </div>
+  </section>
+
+  <section class="tips" aria-label="學習步驟" data-i18n-aria="guideAria">
+    <div class="step-body" data-step="1">
+      <p class="step-kicker" data-i18n="stepKicker1">第一步 · 共三步</p>
+      <h2 data-i18n="step1Title">搵出每粒燈嘅 index</h2>
+      <p class="step-lede" data-i18n="step1Lede">燈環插喺 micro:bit 上面，由 micro:bit 執行你寫嘅程式。每粒燈都有一個編號，叫做 index：0 號喺正上方，之後順時針數。撳一粒 LED，睇下佢係第幾號。</p>
+      <p class="readout">
+        <span data-i18n="youPicked">你撳咗：</span>
+        <output id="indexOut" aria-live="polite">未撳 LED</output>
+      </p>
+      <div class="blocks" id="indexBlock" aria-live="polite"></div>
+      <ul class="checklist">
+        <li data-check="find7"><span data-i18n="findSeven">搵出 7 號，撳一撳佢。</span></li>
+      </ul>
+      <p class="step-note" data-i18n="step1Note">0 號喺正上方，之後順時針：1、2、3…… 一直數到 23。</p>
+    </div>
+
+    <div class="step-body" data-step="2" hidden>
+      <p class="step-kicker" data-i18n="stepKicker2">第二步 · 共三步</p>
+      <h2 data-i18n="step2Title">幫嗰粒燈轉顏色</h2>
+      <p class="step-lede" data-i18n="step2Lede">每粒 LED 都可以著唔同顏色。揀一支顏色筆，再撳板上嘅 LED，就會油上嗰隻色。顏色筆喺電路板下面。</p>
+      <div class="blocks" id="colorBlock" aria-live="polite"></div>
+      <ul class="checklist">
+        <li data-check="green7"><span data-i18n="paintGreen">將 7 號油做綠色。</span></li>
+      </ul>
+      <p class="step-note" data-i18n="step2Note">試下油完再油第二隻色：位置唔變，顏色會換。</p>
+    </div>
+
+    <div class="step-body" data-step="3" hidden>
+      <p class="step-kicker" data-i18n="stepKicker3">第三步 · 共三步</p>
+      <h2 data-i18n="step3Title">用積木砌個程式</h2>
+      <p class="step-lede" data-i18n="step3Lede">喺 MakeCode，你係將積木拖入去砌程式。呢度一樣：由積木盒揀一塊，拖去右邊（手機可以撳一下）。每次加積木或者改數值，左邊塊板都會即刻變。</p>
+      <p class="extension" data-i18n="extensionTip">MakeCode → 加擴充套件，搜尋「neopixel」。</p>
+
+      <div class="builder">
+        <div class="palette-wrap">
+          <p class="builder-label" data-i18n="paletteLabel">積木盒 · 拖入去，或者撳一下</p>
+          <div class="palette" id="palette" role="group" aria-label="積木盒" data-i18n-aria="paletteAria"></div>
+        </div>
+        <div class="ws-wrap">
+          <div class="ws-head">
+            <span data-i18n="workspaceLabel">你嘅程式</span>
+            <button type="button" class="ws-reset" id="resetProgram" data-i18n="resetProgram">重設</button>
+          </div>
+          <div class="ws-hat" data-i18n="onStart">當開始時</div>
+          <div class="ws-setup" id="setupBlock"></div>
+          <div class="ws dropzone" id="ws" role="group" aria-label="積木工作區" data-i18n-aria="workspaceAria"></div>
+          <p class="ws-empty" id="wsEmpty" data-i18n="wsEmpty">由上面拖一塊積木入嚟。</p>
+          <p class="input-help" id="inputHelp" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <p class="hint-intro" id="structure" aria-live="polite">未有設定顏色積木：由積木盒拖一塊「設定顏色」入去。</p>
+
+      <h3 data-i18n="tasksTitle">堂上任務</h3>
+      <p class="extension" data-i18n="tasksIntro">跟住挑戰呢三個任務；剔號只檢查燈環最後狀態：</p>
+      <ol class="task-list" id="taskList">
+        <li data-task="one"><span data-i18n="task1">任務一 · 點亮位置 2</span><span class="task-tick" aria-hidden="true">✓</span></li>
+        <li data-task="sequence"><span data-i18n="task2">任務二 · 由位置 0 開始，順序點亮 24 粒</span><span class="task-tick" aria-hidden="true">✓</span></li>
+        <li data-task="christmas"><span data-i18n="task3">任務三 · 紅綠交替，重複 24 粒</span><span class="task-tick" aria-hidden="true">✓</span></li>
+      </ol>
+      <p class="step-note" data-i18n="loopHint">貼士：「i 由 0 到 23」積木會逐次將 i 變成 0、1、2……23；配「如果 i % 2 = 0」就做到紅綠交替。</p>
+      <p class="step-note" data-i18n="microbitNote">砌好之後，喺 MakeCode 撳「下載」，再將個檔案拖去 micro:bit，真機就會跟住著。</p>
+      <a class="makecode-cta" href="https://makecode.microbit.org/" target="_blank" rel="noopener noreferrer" data-i18n="openMakeCode">去 MakeCode</a>
+    </div>
+
+    <nav class="step-nav" aria-label="上一步下一步" data-i18n-aria="stepNavAria">
+      <button type="button" id="prevStep" class="step-nav-btn ghost" data-i18n="back">上一步</button>
+      <button type="button" id="nextStep" class="step-nav-btn">下一步 · 轉顏色</button>
+    </nav>
+  </section>
+</main>
+
+<footer class="bench-note">
+  <strong data-i18n="noteTitle">教學貼士。</strong>
+  <span data-i18n="noteText">積木外形同 MakeCode 好似；格仔係你自己設計嘅值，唔係答案。</span>
+</footer>
+
+<script>
+(function () {
+  const COUNT = 24;
+  const canvas = document.getElementById('ring');
+  const ctx = canvas.getContext('2d');
+  const W = 560, H = 560;
+  const DPR = window.devicePixelRatio || 1;
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  const cx = W / 2, cy = H / 2, RLED = 226, GOLD = '#c9a86a';
+  const bay = document.querySelector('.board-bay');
+  const fsBtn = document.getElementById('fullscreen');
+
+  const I18N = {
+    zh: {
+      tag: '元朗商會中學 · 互動體驗堂 · 電腦科 代碼探索',
+      title: '撳一粒 LED，睇下程式點寫。',
+      langTo: 'EN', langAria: 'Switch to English',
+      openMakeCode: '去 MakeCode',
+      boardAria: '24 粒 RGB LED 圓形板。{sel}。可以用左右方向鍵揀 LED，Enter 上色。',
+      boardSel: '已揀位置 {n}，顏色 {color}', boardNone: '未揀 LED',
+      boardCaption: '24 粒 RGB LED · micro:bit 插座 · A / B 掣 · P0 P1 P2 3V GND',
+      pickFirst: '先揀顏色，再撳 LED 上色。',
+      paintFor: '已揀位置 {n} · 畫筆 {brush} · LED {current}',
+      brushLabel: '畫筆：{color}。',
+      invalidInputs: '睇一睇呢啲欄位：{fields}。',
+      red: '紅色', green: '綠色', blue: '藍色', yellow: '黃色', white: '白色', off: '熄咗',
+      custom: '自揀顏色', clear: '清晒', colorInputHint: '色名/hex',
+      fullscreenAria: '將電路板切換到全螢幕', exitFullscreenAria: '離開全螢幕',
+      stepperAria: '學習步驟', guideAria: '學習步驟', stepNavAria: '上一步同下一步',
+      stepName1: '搵 index', stepName2: '轉顏色', stepName3: '用積木',
+      stepKicker1: '第一步 · 共三步', stepKicker2: '第二步 · 共三步', stepKicker3: '第三步 · 共三步',
+      step1Title: '搵出每粒燈嘅 index',
+      step1Lede: '燈環插喺 micro:bit 上面，由 micro:bit 執行你寫嘅程式。每粒燈都有一個編號，叫做 index：0 號喺正上方，之後順時針數。撳一粒 LED，睇下佢係第幾號。',
+      step1Note: '0 號喺正上方，之後順時針：1、2、3…… 一直數到 23。',
+      step2Title: '幫嗰粒燈轉顏色',
+      step2Lede: '每粒 LED 都可以著唔同顏色。揀一支顏色筆，再撳板上嘅 LED，就會油上嗰隻色。顏色筆喺電路板上面。',
+      step2Note: '試下油完再油第二隻色：位置唔變，顏色會換。',
+      step3Title: '用積木砌個程式',
+      step3Lede: 'MakeCode 係用積木砌程式。由上面嘅積木盒揀一塊，拖入下面嘅工作區；手機可以撳一下塊積木。你每加一塊或者改一個格，塊板都會即刻顯示結果。',
+      youPicked: '你撳咗：', readoutNone: '未撳 LED', readoutAt: '位置 {n}',
+      findSeven: '搵出 7 號，撳一撳佢。', paintGreen: '將 7 號油做綠色。',
+      back: '上一步', nextTo2: '下一步 · 轉顏色', nextTo3: '下一步 · 用積木',
+      pickIndex: '撳一粒 LED，睇下佢係第幾號。', pickedIndex: '已揀位置 {n} · 未上色',
+      pickProgram: '撳 LED 揀位置；燈色由積木決定。', programAt: '已揀位置 {n}；燈色由積木決定。',
+      colorSlotLabel: '顏色',
+      microbitNote: '砌好之後，喺 MakeCode 撳「下載」，再將個檔案拖去 micro:bit，真機就會跟住著。',
+      extensionTip: 'MakeCode → 加擴充套件，搜尋「neopixel」。',
+      hintIntro: '燈色、位置同重複次數會即時預覽；判斷條件留俾你自己設計。',
+      paletteLabel: '積木盒 · 拖入去，或者撳一下',
+      paletteAria: '積木盒：拖一塊積木去工作區',
+      workspaceLabel: '你嘅程式',
+      workspaceAria: '積木工作區：將積木拖入嚟砌程式',
+      resetProgram: '重設',
+      wsEmpty: '由上面拖一塊積木入嚟，或者撳一下積木盒。',
+      palSet: '設定顏色',
+      palShow: '刷新顯示',
+      palRepeat: '重複 4 次',
+      palFor: '循環 i 由 0 到 23',
+      palIf: '如果 i % 2 = 0',
+      forPrefix: '循環', forFrom: '由', forTo: '到',
+      ifWord: '如果', elseWord: '否則',
+      moveBlock: '移動積木', deleteBlock: '刪除積木', dropHere: '放積木喺呢度',
+      progLive: '你砌嘅積木而家著咗 {n} 粒燈。',
+      progNone: '積木未有設定顏色：加一塊「設定顏色」。',
+      progHelp: '拖積木入「重複」或者「如果」嘅框，就可以放喺入面。',
+      loopHint: '貼士：「i 由 0 到 23」積木會逐次將 i 變成 0、1、2……23；配「如果 i % 2 = 0」就做到紅綠交替。',
+      verdictSame: '24 粒都係同一色：試用「重複…次」，再諗每次點樣換位置。',
+      verdictAlt: '紅綠交替：可以用「重複…次」加條件判斷。',
+      verdictPartial: '而家只亮咗 {n}/24 粒；睇下重複次數同 LED 數目。',
+      verdictMulti: '有幾粒唔同色：逐粒寫積木最直接；相同部分可以再諗迴圈。',
+      verdictOne: '一粒 LED 用一塊設定顏色積木；唔需要迴圈。',
+      verdictSingle: '未上色：睇下單粒設定積木，再自己填位置同顏色。',
+      repeat: '重複', times: '次',
+      ifEven: '如果', elseText: '否則', conditionPrompt: '判斷條件',
+      loopIndexHint: '每次都要處理另一個位置；諗下點樣令位置跟住改變。',
+      ariaRepeatCount: '重複次數', ariaLoopStart: '像素位置', ariaLoopColor: '燈色', ariaCondition: '判斷條件',
+      moreBlocks: '其餘 {n} 粒都要各寫一塊。',
+      editOneHint: '呢一塊用嚟揀下一粒／改返最後揀嗰粒；改咗會即時預覽。',
+      onStart: '當開始時',
+      create1: '引腳', create2: '初始化燈帶', create3: '顆 LED（模式', create4: '', modeChip: 'RGB+W）',
+      brightness: '設定亮度為',
+      setPixel1: '設定顏色 像素', setPixel2: '為',
+      show: '刷新顯示',
+      ariaPin: '引腳', ariaCount: 'LED 數目',
+      ariaBrightness: '亮度', ariaIndex: '像素位置', ariaColor: '顏色',
+      tasksTitle: '堂上任務',
+      tasksIntro: '自己設計；剔號只檢查燈環最後狀態：',
+      task1: '任務一 · 點亮位置 2',
+      task2: '任務二 · 由位置 0 開始，順序點亮 24 粒',
+      task3: '任務三 · 紅綠交替，重複 24 粒',
+      done: '已完成',
+      noteTitle: '教學貼士。',
+      noteText: '積木外形同 MakeCode 好似；格仔係你自己設計嘅值，唔係答案。'
+    },
+    en: {
+      tag: 'YLMASS · Interactive Open Classroom · CodeQuest',
+      title: 'Click an LED. Watch the code take shape.',
+      langTo: '中文', langAria: '切換至中文',
+      openMakeCode: 'Open MakeCode',
+      boardAria: 'Circular board with 24 RGB LEDs. {sel}. Use the left and right arrow keys to choose an LED, Enter to paint.',
+      boardSel: 'LED {n} selected, color {color}', boardNone: 'No LED selected',
+      boardCaption: '24 RGB LEDs · micro:bit socket · A / B keys · P0 P1 P2 3V GND',
+      pickFirst: 'Choose a color, then click an LED to paint it.',
+      paintFor: 'LED {n} selected · brush {brush} · LED color {current}',
+      brushLabel: 'Brush: {color}.',
+      invalidInputs: 'Check these fields: {fields}.',
+      red: 'red', green: 'green', blue: 'blue', yellow: 'yellow', white: 'white', off: 'off',
+      custom: 'Custom color', clear: 'Clear all', colorInputHint: 'name/hex',
+      fullscreenAria: 'Show the board in full screen', exitFullscreenAria: 'Exit full screen',
+      stepperAria: 'Lesson steps', guideAria: 'Lesson steps', stepNavAria: 'Previous and next step',
+      stepName1: 'Find index', stepName2: 'Change color', stepName3: 'Use blocks',
+      stepKicker1: 'Step 1 of 3', stepKicker2: 'Step 2 of 3', stepKicker3: 'Step 3 of 3',
+      step1Title: 'Find each LED’s index',
+      step1Lede: 'The ring plugs into a micro:bit, and the micro:bit runs your program. Every LED has a number, its index: 0 is at 12 o’clock, then count clockwise. Click an LED to see its number.',
+      step1Note: '0 is at 12 o’clock, then clockwise: 1, 2, 3 … all the way to 23.',
+      step2Title: 'Change that LED’s color',
+      step2Lede: 'Each LED can light in any color. Pick a color brush, then click an LED to paint it. The brushes sit above the board.',
+      step2Note: 'Paint it again with another color: the position stays, the color changes.',
+      step3Title: 'Build it with blocks',
+      step3Lede: 'MakeCode builds programs by dragging blocks. Pick one from the block box above and drag it into the workspace below; on a phone, tap a block instead. Add a block or change a field and the board updates straight away.',
+      youPicked: 'You clicked:', readoutNone: 'No LED yet', readoutAt: 'position {n}',
+      findSeven: 'Find LED 7 and click it.', paintGreen: 'Paint LED 7 green.',
+      back: 'Back', nextTo2: 'Next · Change color', nextTo3: 'Next · Use blocks',
+      pickIndex: 'Click an LED to see its index.', pickedIndex: 'Position {n} selected · not painted',
+      pickProgram: 'Click an LED to pick its position; your blocks set the color.', programAt: 'Position {n} selected; your blocks set the color.',
+      colorSlotLabel: 'color',
+      microbitNote: 'When you are ready, press Download in MakeCode and drag the file onto your micro:bit; the real ring will follow.',
+      extensionTip: 'MakeCode → add an extension and search for “neopixel”.',
+      hintIntro: 'Color, position and repeat count preview live; design the condition yourself.',
+      paletteLabel: 'Block box · drag in, or tap',
+      paletteAria: 'Block box: drag a block into the workspace',
+      workspaceLabel: 'Your program',
+      workspaceAria: 'Block workspace: drag blocks here to build a program',
+      resetProgram: 'Reset',
+      wsEmpty: 'Drag a block down here, or tap one in the block box.',
+      palSet: 'set color',
+      palShow: 'show',
+      palRepeat: 'repeat 4 times',
+      palFor: 'for i from 0 to 23',
+      palIf: 'if i % 2 = 0',
+      forPrefix: '', forFrom: 'from', forTo: 'to',
+      ifWord: 'if', elseWord: 'else',
+      moveBlock: 'Move block', deleteBlock: 'Delete block', dropHere: 'drop blocks here',
+      progLive: 'Your blocks light {n} LEDs right now.',
+      progNone: 'No color block yet: add a “set color” block.',
+      progHelp: 'Drag blocks into a repeat or if frame to nest them.',
+      loopHint: 'Tip: the “for i 0 to 23” block runs i as 0, 1, 2 … 23; pair it with “if i % 2 = 0” for red/green alternation.',
+      verdictSame: 'All 24 share one color: try “repeat … times”, then think how the position changes each pass.',
+      verdictAlt: 'Alternating red/green: try “repeat … times” plus a condition.',
+      verdictPartial: 'Only {n}/24 LEDs are lit. Check the repeat count and LED count.',
+      verdictMulti: 'Several colors: one block per LED is clearest; look for repeats you could simplify.',
+      verdictOne: 'One LED needs one set-color block; no loop needed.',
+      verdictSingle: 'Nothing is lit yet: start with the single-pixel block and choose its position and color.',
+      repeat: 'repeat', times: 'times',
+      ifEven: 'if', elseText: 'else', conditionPrompt: 'condition',
+      loopIndexHint: 'Each pass needs a different position. Think about how that position should change.',
+      ariaRepeatCount: 'repeat count', ariaLoopStart: 'pixel position', ariaLoopColor: 'LED color', ariaCondition: 'condition',
+      moreBlocks: '{n} more LEDs need their own block.',
+      editOneHint: 'Use this block to choose another LED or edit the last one; the board previews it live.',
+      onStart: 'on start',
+      create1: 'NeoPixel at pin', create2: 'with', create3: 'leds as', create4: '', modeChip: 'RGB+W',
+      brightness: 'set brightness',
+      setPixel1: 'set pixel color at', setPixel2: 'to',
+      show: 'show',
+      ariaPin: 'pin', ariaCount: 'number of LEDs',
+      ariaBrightness: 'brightness', ariaIndex: 'pixel position', ariaColor: 'color',
+      tasksTitle: 'Class tasks',
+      tasksIntro: 'Design these yourself. Ticks check the final ring state:',
+      task1: 'Task 1 · Light position 2',
+      task2: 'Task 2 · Light all 24 in order from position 0',
+      task3: 'Task 3 · Alternate red and green across 24 LEDs',
+      done: 'done',
+      noteTitle: 'Teaching note.',
+      noteText: 'The blocks follow MakeCode’s look; the blanks are values you design, not answers.'
+    }
+  };
+
+  let lang = 'zh';
+  let step = 1;
+  let foundSeven = false;
+  let program = [];
+  let programPreview = { hasPaint: false, colors: null };
+  let nextNodeId = 1;
+  const state = {
+    colors: Array(COUNT).fill(null),
+    selected: null,
+    armed: '#E74C3C',
+    inputs: { pin: 'P0', count: '24', mode: 'RGB+W', brightness: '100', index: '', color: '', repeatCount: '', loopStart: '0', loopColor: '', condition: '' },
+    typedPixels: {},
+    activeTypedIndex: null
+  };
+
+  const t = (key, vars) => {
+    let s = Object.prototype.hasOwnProperty.call(I18N[lang], key) ? I18N[lang][key] : key;
+    if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  };
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+  function hueOf(hex) {
+    if (!hex) return -1;
+    const { r, g, b } = hexToRgb(hex);
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    if (!d) return -1;
+    let h;
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  }
+  const isRed = hex => { const h = hueOf(hex); return h >= 0 && (h <= 20 || h >= 340); };
+  const isGreen = hex => { const h = hueOf(hex); return h >= 90 && h <= 170; };
+
+  function parseIndex() {
+    if (state.inputs.index.trim() === '') return null;
+    const n = Number(state.inputs.index);
+    return Number.isInteger(n) && n >= 0 && n < parseCount() ? n : null;
+  }
+  function parseCount() {
+    if (state.inputs.count.trim() === '') return COUNT;
+    const n = Number(state.inputs.count);
+    return Number.isInteger(n) && n >= 1 && n <= COUNT ? n : COUNT;
+  }
+  function parseRepeatCount() {
+    if (state.inputs.repeatCount.trim() === '') return parseCount();
+    const n = Number(state.inputs.repeatCount);
+    return Number.isInteger(n) && n >= 1 && n <= parseCount() ? n : parseCount();
+  }
+  function parseBrightness() {
+    if (state.inputs.brightness.trim() === '') return 100;
+    const n = Number(state.inputs.brightness);
+    return Number.isFinite(n) && n >= 0 && n <= 255 ? n : 100;
+  }
+  function parseColor(text) {
+    if (!text) return null;
+    const s = text.trim().toLowerCase();
+    const named = {
+      red: '#E74C3C', '紅': '#E74C3C', '紅色': '#E74C3C',
+      green: '#2ECC71', '綠': '#2ECC71', '綠色': '#2ECC71',
+      blue: '#3498DB', '藍': '#3498DB', '藍色': '#3498DB',
+      yellow: '#F1C40F', '黃': '#F1C40F', '黃色': '#F1C40F',
+      white: '#FFFFFF', '白': '#FFFFFF', '白色': '#FFFFFF',
+      black: '#000000', '黑': '#000000', '黑色': '#000000'
+    };
+    if (named[s]) return named[s];
+    const m = s.match(/^#?([0-9a-f]{6})$/);
+    return m ? '#' + m[1].toUpperCase() : null;
+  }
+  const COLOR_KEYS = {
+    '#E74C3C': 'red', '#2ECC71': 'green', '#3498DB': 'blue',
+    '#F1C40F': 'yellow', '#FFFFFF': 'white', '#000000': 'black'
+  };
+  function colorLabel(hex) {
+    const key = COLOR_KEYS[(hex || '').toUpperCase()];
+    return key ? t(key) : (hex || '').toUpperCase();
+  }
+
+  function isLitColor(hex) { return !!hex && hex.toUpperCase() !== '#000000'; }
+  function syncTypedPixel() {
+    if (state.activeTypedIndex !== null) delete state.typedPixels[state.activeTypedIndex];
+    const i = parseIndex();
+    state.activeTypedIndex = i;
+    if (i === null) return;
+    state.selected = i;
+    if (i === 7) foundSeven = true;
+    const c = parseColor(state.inputs.color);
+    if (isLitColor(c)) state.typedPixels[i] = c;
+    else delete state.typedPixels[i];
+  }
+  function effectiveColors() {
+    const arr = state.colors.slice();
+    Object.keys(state.typedPixels).forEach(key => {
+      const i = Number(key);
+      if (i >= 0 && i < COUNT) arr[i] = state.typedPixels[key];
+    });
+    const i = parseIndex(), c = parseColor(state.inputs.color);
+    if (i !== null && c) arr[i] = c;
+    return arr;
+  }
+  function renderedColors() {
+    if (step === 3 && programPreview.hasPaint && programPreview.colors) {
+      const out = programPreview.colors.slice();
+      const activeCount = parseCount();
+      for (let i = activeCount; i < COUNT; i++) out[i] = null;
+      return out;
+    }
+    const colors = effectiveColors();
+    const activeCount = parseCount();
+    for (let i = activeCount; i < COUNT; i++) colors[i] = null;
+    const kind = patternKind();
+    if (kind === 'same') {
+      const color = parseColor(state.inputs.loopColor) || colors.find(isLitColor);
+      const total = parseCount();
+      const repetitions = parseRepeatCount();
+      const start = Number.isInteger(Number(state.inputs.loopStart))
+        ? Math.max(0, Math.min(total - 1, Number(state.inputs.loopStart))) : 0;
+      colors.fill(null);
+      if (isLitColor(color)) {
+        for (let n = 0; n < repetitions; n++) colors[(start + n) % total] = color;
+      }
+    } else if (kind === 'alt') {
+      const total = parseCount(), repetitions = parseRepeatCount();
+      const red = parseColor(state.inputs.loopColor) || colors.find(isRed);
+      const green = colors.find(isGreen);
+      colors.fill(null);
+      for (let i = 0; i < Math.min(repetitions, total); i++) colors[i] = i % 2 === 0 ? red : green;
+    }
+    return colors;
+  }
+  function effectiveSelected() {
+    const raw = state.inputs.index.trim();
+    const i = parseIndex();
+    if (raw !== '') return i;
+    return state.selected !== null && state.selected < parseCount() ? state.selected : null;
+  }
+  function effectivePin() { return state.inputs.pin.trim().toUpperCase(); }
+
+  function isBoardFullscreen() {
+    return document.fullscreenElement === bay || document.webkitFullscreenElement === bay || bay.classList.contains('immersive');
+  }
+  function updateFullscreenLabel() {
+    const active = isBoardFullscreen();
+    fsBtn.textContent = active ? '⤡' : '⤢';
+    fsBtn.setAttribute('aria-label', t(active ? 'exitFullscreenAria' : 'fullscreenAria'));
+  }
+  fsBtn.addEventListener('click', async () => {
+    if (isBoardFullscreen()) {
+      try {
+        if (document.fullscreenElement === bay && document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitFullscreenElement === bay && document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      } catch (e) { /* ignore */ }
+      bay.classList.remove('immersive');
+    } else {
+      let entered = false;
+      try {
+        if (bay.requestFullscreen) { await bay.requestFullscreen(); entered = true; }
+        else if (bay.webkitRequestFullscreen) { await bay.webkitRequestFullscreen(); entered = true; }
+      } catch (e) { /* blocked: use the fixed-position fallback */ }
+      if (!entered) bay.classList.add('immersive');
+    }
+    updateFullscreenLabel();
+  });
+  document.addEventListener('fullscreenchange', updateFullscreenLabel);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenLabel);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && bay.classList.contains('immersive')) {
+      bay.classList.remove('immersive');
+      updateFullscreenLabel();
+    }
+  });
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function ledPos(i) {
+    const a = (i / COUNT) * Math.PI * 2 - Math.PI / 2;
+    return { x: cx + RLED * Math.cos(a), y: cy + RLED * Math.sin(a) };
+  }
+
+  function drawBoard() {
+    const g = ctx.createRadialGradient(cx - 40, cy - 60, 30, cx, cy, 256);
+    g.addColorStop(0, '#1e252d'); g.addColorStop(.7, '#121820'); g.addColorStop(1, '#090c10');
+    ctx.beginPath(); ctx.arc(cx, cy, 252, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.025)'; ctx.lineWidth = 1;
+    for (let r = 60; r < 250; r += 14) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, 248, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 200, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(201,168,106,.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 241, 0, Math.PI * 2); ctx.stroke();
+    [0, Math.PI, Math.PI / 2].forEach(a => {
+      const x = cx + 246 * Math.cos(a), y = cy + 246 * Math.sin(a);
+      ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI * 2); ctx.fillStyle = '#e8e6df'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fillStyle = '#39414a'; ctx.fill();
+    });
+  }
+
+  function drawLed(i, colors, brightness, count, selected) {
+    const { x, y } = ledPos(i);
+    const hex = colors[i];
+    const on = isLitColor(hex);
+    const size = 21;
+    const source = on ? hexToRgb(hex) : null;
+    const factor = brightness / 255;
+    const c = source ? {
+      r: Math.round(source.r * factor),
+      g: Math.round(source.g * factor),
+      b: Math.round(source.b * factor)
+    } : null;
+    const em = c ? `rgb(${c.r},${c.g},${c.b})` : null;
+    ctx.save();
+    ctx.globalAlpha = i < count ? 1 : .28;
+    if (on && brightness > 0) { ctx.shadowColor = em; ctx.shadowBlur = 22 * factor; }
+    roundRect(x - size/2, y - size/2, size, size, 3);
+    ctx.fillStyle = on ? em : '#ece8df'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = i < count ? 1 : .28;
+    roundRect(x - size/2, y - size/2, size, size, 3);
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = on ? em : '#8c8a83'; ctx.fill();
+    if (selected === i) {
+      ctx.beginPath(); ctx.arc(x, y, size/2 + 7, 0, Math.PI * 2);
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.stroke();
+    }
+    const viewScale = canvas.getBoundingClientRect().width / W || 1;
+    const labelRadius = RLED - 18;
+    const angle = (i / COUNT) * Math.PI * 2 - Math.PI / 2;
+    ctx.globalAlpha = i < count ? 1 : .45;
+    ctx.fillStyle = selected === i ? GOLD : '#A9B9AE';
+    ctx.font = `${(selected === i ? 'bold ' : '')}${Math.max(8, 12 / viewScale)}px Menlo, monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(i), cx + labelRadius * Math.cos(angle), cy + labelRadius * Math.sin(angle));
+    ctx.restore();
+  }
+
+  function drawCenter(pin, mode) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#6f7b70'; ctx.font = '11px Menlo, monospace';
+    ctx.fillText(mode ? 'ROB0150 · ' + mode : 'ROB0150', cx, 416);
+    ctx.beginPath(); ctx.arc(cx, 118, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#39414a'; ctx.fill(); ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#9aa3ad'; ctx.font = '11px Menlo, monospace'; ctx.fillText('MIC', cx, 99);
+    ctx.fillStyle = GOLD;
+    ctx.beginPath();
+    ctx.moveTo(cx - 22, 178); ctx.lineTo(cx - 16, 162); ctx.lineTo(cx - 7, 171);
+    ctx.lineTo(cx, 156); ctx.lineTo(cx + 7, 171); ctx.lineTo(cx + 16, 162);
+    ctx.lineTo(cx + 22, 178); ctx.closePath(); ctx.fill();
+    ctx.fillRect(cx - 13, 180, 26, 3); ctx.fillRect(cx - 9, 185, 18, 2);
+    const sg = ctx.createLinearGradient(cx - 60, 230, cx + 60, 330);
+    sg.addColorStop(0, '#e6e9ea'); sg.addColorStop(.5, '#c2c8cb'); sg.addColorStop(1, '#9aa2a7');
+    roundRect(cx - 61, 232, 122, 98, 12); ctx.fillStyle = sg; ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.stroke();
+    roundRect(cx - 53, 240, 106, 82, 8);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    [[cx - 96, 'A'], [cx + 96, 'B']].forEach(([x, label]) => {
+      const bg = ctx.createLinearGradient(x - 24, 260, x + 24, 300);
+      bg.addColorStop(0, '#f0f0ea'); bg.addColorStop(1, '#b9bec1');
+      roundRect(x - 24, 260, 48, 40, 6); ctx.fillStyle = bg; ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#9aa3ad'; ctx.font = 'bold 12px Avenir Next, sans-serif';
+      ctx.fillText(label, x, 314);
+    });
+    [['P0', cx - 128], ['P1', cx - 64], ['P2', cx], ['3V', cx + 64], ['GND', cx + 128]]
+      .forEach(([label, x]) => {
+        if (label === pin) {
+          ctx.beginPath(); ctx.arc(x, 358, 19, 0, Math.PI * 2);
+          ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();
+        }
+        const pg = ctx.createRadialGradient(x - 4, 352, 2, x, 358, 15);
+        pg.addColorStop(0, '#eef0f1'); pg.addColorStop(1, '#8d959b');
+        ctx.beginPath(); ctx.arc(x, 358, 13, 0, Math.PI * 2); ctx.fillStyle = pg; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#aab2ba'; ctx.font = '11px Menlo, monospace'; ctx.fillText(label, x, 383);
+      });
+  }
+
+  function draw() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    drawBoard();
+    const colors = renderedColors(), brightness = parseBrightness();
+    const count = parseCount(), selected = effectiveSelected();
+    for (let i = 0; i < COUNT; i++) drawLed(i, colors, brightness, count, selected);
+    drawCenter(effectivePin(), state.inputs.mode.trim());
+  }
+
+  /* MakeCode-shaped scaffold. Inputs are editable; typing updates the board live. */
+  function mkBlock(parts, cat, opts) {
+    opts = opts || {};
+    const wrap = document.createElement('div');
+    wrap.className = 'mkblock mk-' + cat + (opts.hat ? ' hat' : '') + (opts.nested ? ' nested' : '') + (opts.compact ? ' compact' : '');
+    const body = document.createElement('div');
+    body.className = 'mkbody';
+    if (opts.strip) {
+      const variable = document.createElement('span');
+      variable.className = 'var-chip';
+      variable.textContent = 'strip';
+      body.append(variable);
+    }
+    parts.forEach(part => {
+      if (part === '') return;
+      const span = document.createElement('span');
+      if (part && typeof part === 'object') {
+        if ('input' in part) {
+          const inp = document.createElement('input');
+          inp.type = part.type || 'text';
+          inp.className = 'slot-input' + (part.shape === 'boolean' ? ' boolean-slot' : '');
+          inp.dataset.inputKey = part.input;
+          inp.value = part.value !== undefined ? part.value : (state.inputs[part.input] || '');
+          inp.autocomplete = 'off';
+          inp.spellcheck = false;
+          if (part.size) inp.size = part.size;
+          if (part.min !== undefined) inp.min = part.min;
+          if (part.max !== undefined) inp.max = part.max;
+          if (part.hintText) inp.placeholder = part.hintText; /* web-design-humanizer-ignore: W2 — native input hint; surrounding copy is specific */
+          inp.inputMode = part.type === 'number' ? 'numeric' : 'text';
+          inp.setAttribute('aria-label', t(part.aria));
+          inp.addEventListener('input', () => {
+            state.inputs[part.input] = inp.value;
+            if (part.input === 'index' || part.input === 'color') syncTypedPixel();
+            renderBoardOnly();
+            refreshTipsIfPatternChanged(inp);
+          });
+          body.append(inp);
+          return;
+        }
+        if ('slot' in part) {
+          span.className = 'slot';
+          span.textContent = part.slot;
+        }
+        if ('fixed' in part) {
+          span.className = 'fixed-value';
+          span.textContent = part.fixed;
+        }
+      } else {
+        span.textContent = part;
+      }
+      body.append(span);
+    });
+    wrap.append(body);
+    const host = opts.parent || document.getElementById('blocks');
+    if (host) host.append(wrap);
+    return wrap;
+  }
+
+  function patternKind() {
+    const colors = effectiveColors(), count = parseCount();
+    const painted = [];
+    for (let i = 0; i < count; i++) if (isLitColor(colors[i])) painted.push(i);
+    if (!painted.length) return 'single';
+    if (painted.length === 1) return 'one';
+    if (painted.length === count && painted.every(i => colors[i] === colors[painted[0]])) return 'same';
+    if (colors.slice(0, count).every((c, i) => c && (i % 2 === 0 ? isRed(c) : isGreen(c)))) return 'alt';
+    return 'multi';
+  }
+  function updateStructure() {
+    const host = document.getElementById('structure');
+    if (!host) return;
+    if (step === 3) {
+      if (!program.length) { host.textContent = ''; return; }
+      const lit = programPreview.colors ? programPreview.colors.filter(isLitColor).length : 0;
+      host.textContent = programPreview.hasPaint ? t('progLive', { n: lit }) : t('progNone');
+      return;
+    }
+    if (program.length) {
+      const lit = programPreview.colors ? programPreview.colors.filter(isLitColor).length : 0;
+      host.textContent = programPreview.hasPaint ? t('progLive', { n: lit }) : t('progNone');
+      return;
+    }
+    const kind = patternKind();
+    const active = renderedColors().filter(isLitColor).length;
+    const partialLoop = (kind === 'same' || kind === 'alt') && active < COUNT;
+    host.textContent = partialLoop
+      ? t('verdictPartial', { n: active })
+      : t('verdict' + kind.charAt(0).toUpperCase() + kind.slice(1));
+  }
+
+  let renderedPatternKind = null;
+
+  function makeInput(input, aria, size, value, options) {
+    options = options || {};
+    return { input, aria, size, value, type: options.type, min: options.min, max: options.max, hintText: options.hintText, shape: options.shape };
+  }
+  function fixedValue(value) { return { fixed: value }; }
+  function addHint(text, parent) {
+    const p = document.createElement('p');
+    p.className = 'block-hint';
+    p.textContent = text;
+    (parent || document.getElementById('blocks')).append(p);
+  }
+  function makeRepeatBlock(parent, count, countValue, bodyBuilder) {
+    const outer = document.createElement('div');
+    outer.className = 'mk-c-block';
+    const head = document.createElement('div');
+    head.className = 'mk-c-head';
+    const label = document.createElement('span');
+    label.textContent = t('repeat');
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.className = 'slot-input';
+    input.min = '1'; input.max = String(count);
+    input.inputMode = 'numeric';
+    input.dataset.inputKey = 'repeatCount';
+    input.setAttribute('aria-label', t('ariaRepeatCount'));
+    input.value = state.inputs.repeatCount || String(countValue);
+    input.setAttribute('aria-describedby', 'inputHelp');
+    input.addEventListener('input', () => {
+      state.inputs.repeatCount = input.value;
+      renderBoardOnly();
+    });
+    const times = document.createElement('span');
+    times.textContent = t('times');
+    head.append(label, input, times);
+    const body = document.createElement('div');
+    body.className = 'mk-c-body';
+    outer.append(head, body);
+    parent.append(outer);
+    bodyBuilder(body);
+  }
+  function refreshTipsIfPatternChanged(activeInput) {
+    const next = patternKind();
+    if (next === renderedPatternKind) return;
+    const key = activeInput && activeInput.dataset.inputKey;
+    const start = activeInput && typeof activeInput.selectionStart === 'number' ? activeInput.selectionStart : null;
+    const end = activeInput && typeof activeInput.selectionEnd === 'number' ? activeInput.selectionEnd : null;
+    renderTips();
+    renderedPatternKind = next;
+    const replacement = key && document.querySelector(`[data-input-key="${key}"]`);
+    if (replacement) {
+      replacement.focus({ preventScroll: true });
+      if (start !== null && replacement.setSelectionRange) {
+        try { replacement.setSelectionRange(start, end); } catch (e) { /* number inputs do not expose selection ranges */ }
+      }
+    }
+  }
+
+  function renderTips() {
+    const blocks = document.getElementById('blocks');
+    if (!blocks) return;
+    blocks.replaceChildren();
+    const I = makeInput, F = fixedValue;
+    const kind = patternKind();
+    const colors = effectiveColors(), count = parseCount();
+    const painted = [];
+    for (let i = 0; i < count; i++) if (isLitColor(colors[i])) painted.push(i);
+    updateStructure();
+
+    mkBlock([t('onStart')], 'basic', { hat: true });
+    mkBlock([t('create1'), I('pin', 'ariaPin', 3, state.inputs.pin, { hintText: 'P0' }),
+      t('create2'), I('count', 'ariaCount', 3, state.inputs.count, { type: 'number', min: 1, max: COUNT }),
+      t('create3'), F('RGB+W'), t('create4')], 'neo', { compact: true });
+    mkBlock([t('brightness'), I('brightness', 'ariaBrightness', 4, state.inputs.brightness,
+      { type: 'number', min: 0, max: 255 })], 'neo', { strip: true });
+
+    if (kind === 'same' || kind === 'alt') {
+      const sharedColor = colorLabel(colors[painted[0]]);
+      makeRepeatBlock(blocks, count, parseRepeatCount(), body => {
+        if (kind === 'same') {
+          mkBlock([t('setPixel1'), I('loopStart', 'ariaLoopStart', 3, state.inputs.loopStart,
+            { type: 'number', min: 0, max: count - 1 }), t('setPixel2'),
+            I('loopColor', 'ariaLoopColor', 10, state.inputs.loopColor || sharedColor, { hintText: t('colorInputHint') })],
+            'neo', { strip: true, parent: body });
+          addHint(t('loopIndexHint'), body);
+        } else {
+          mkBlock([t('ifEven'), I('condition', 'ariaCondition', 8, state.inputs.condition,
+            { shape: 'boolean', hintText: t('conditionPrompt') })], 'logic', { parent: body });
+          mkBlock([t('setPixel1'), F('i'), t('setPixel2'),
+            I('loopColor', 'ariaLoopColor', 10, state.inputs.loopColor || colorLabel(colors[painted[0]]), { hintText: t('colorInputHint') })],
+            'neo', { strip: true, nested: true, parent: body });
+          mkBlock([t('elseText')], 'logic', { parent: body });
+          mkBlock([t('setPixel1'), F('i'), t('setPixel2'),
+            F(colorLabel(colors.find(isGreen)))], 'neo', { strip: true, nested: true, parent: body });
+        }
+        mkBlock([t('show')], 'neo', { strip: true, parent: body });
+      });
+    } else if (kind === 'multi') {
+      painted.slice(0, 8).forEach(i =>
+        mkBlock([t('setPixel1'), F(String(i)), t('setPixel2'), F(colorLabel(colors[i]))],
+          'neo', { strip: true }));
+      if (painted.length > 8) addHint(t('moreBlocks', { n: painted.length - 8 }));
+      mkBlock([t('setPixel1'), I('index', 'ariaIndex', 3, state.inputs.index,
+        { type: 'number', min: 0, max: count - 1 }), t('setPixel2'),
+        I('color', 'ariaColor', 10, state.inputs.color, { hintText: t('colorInputHint') })],
+        'neo', { strip: true });
+      addHint(t('editOneHint'));
+      mkBlock([t('show')], 'neo', { strip: true });
+    } else {
+      const onePixel = kind === 'one' ? painted[0] : null;
+      mkBlock([t('setPixel1'), I('index', 'ariaIndex', 3,
+        state.inputs.index || (onePixel === null ? '' : String(onePixel)), { type: 'number', min: 0, max: count - 1 }),
+        t('setPixel2'), I('color', 'ariaColor', 10,
+        state.inputs.color || (onePixel === null ? '' : colorLabel(colors[onePixel])),
+        { hintText: t('colorInputHint') })],
+        'neo', { strip: true });
+      mkBlock([t('show')], 'neo', { strip: true });
+    }
+    validateInputs();
+  }
+
+  function updateBoardText() {
+    const selected = effectiveSelected();
+    const label = document.getElementById('paintLabel');
+    const colors = renderedColors();
+    const colorName = selected !== null && isLitColor(colors[selected])
+      ? colorLabel(colors[selected]) : t('off');
+    if (step === 1) {
+      label.textContent = selected === null ? t('pickIndex') : t('pickedIndex', { n: selected });
+    } else if (step === 3) {
+      label.textContent = selected === null ? t('pickProgram') : t('programAt', { n: selected });
+    } else {
+      label.textContent = selected === null
+        ? t('pickFirst') + ' ' + t('brushLabel', { color: colorLabel(state.armed) })
+        : t('paintFor', { n: selected, brush: colorLabel(state.armed), current: colorName });
+    }
+    canvas.setAttribute('aria-label', t('boardAria', {
+      sel: t(selected === null ? 'boardNone' : 'boardSel', { n: selected, color: colorName })
+    }));
+  }
+  function validateInputs() {
+    const errors = [];
+    const checks = {
+      pin: value => value === '' || /^P\d+$/i.test(value),
+      count: value => value === '' || (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= COUNT),
+      brightness: value => value === '' || (/^\d+$/.test(value) && Number(value) <= 255),
+      index: value => value === '' || (/^\d+$/.test(value) && Number(value) < parseCount()),
+      color: value => value === '' || !!parseColor(value),
+      repeatCount: value => value === '' || (/^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= parseCount()),
+      loopStart: value => value === '' || (/^\d+$/.test(value) && Number(value) < parseCount()),
+      loopColor: value => value === '' || !!parseColor(value)
+    };
+    const labels = {
+      pin: t('ariaPin'), count: t('ariaCount'), brightness: t('ariaBrightness'),
+      index: t('ariaIndex'), color: t('ariaColor'), repeatCount: t('ariaRepeatCount'),
+      loopStart: t('ariaLoopStart'), loopColor: t('ariaLoopColor')
+    };
+    document.querySelectorAll('[data-input-key]').forEach(input => {
+      const key = input.dataset.inputKey;
+      const ok = !checks[key] || checks[key](input.value.trim());
+      input.setAttribute('aria-invalid', String(!ok));
+      input.setAttribute('aria-describedby', 'inputHelp');
+      if (!ok && !errors.includes(labels[key])) errors.push(labels[key]);
+    });
+    document.querySelectorAll('#ws .slot-input[aria-invalid="true"]').forEach(input => {
+      const label = input.getAttribute('aria-label') || t('ariaIndex');
+      if (!errors.includes(label)) errors.push(label);
+    });
+    const help = document.getElementById('inputHelp');
+    help.textContent = errors.length ? t('invalidInputs', { fields: errors.join(', ') }) : '';
+  }
+
+  function taskDoneMap() {
+    const colors = renderedColors();
+    return {
+      one: isLitColor(colors[2]),
+      sequence: colors.length === COUNT && colors.every(isLitColor),
+      christmas: colors.length === COUNT && colors.every((c, i) =>
+        c && (i % 2 === 0 ? isRed(c) : isGreen(c)))
+    };
+  }
+
+  function updateTasks() {
+    const done = taskDoneMap();
+    document.querySelectorAll('#taskList li').forEach(li => {
+      const ok = !!done[li.dataset.task];
+      li.classList.toggle('done', ok);
+      const text = li.querySelector('[data-i18n]').textContent;
+      li.setAttribute('aria-label', ok ? text + ' ' + t('done') : text);
+    });
+  }
+
+  function updateReadout() {
+    const out = document.getElementById('indexOut');
+    if (!out) return;
+    const selected = effectiveSelected();
+    out.textContent = selected === null ? t('readoutNone') : t('readoutAt', { n: selected });
+    out.classList.toggle('is-empty', selected === null);
+  }
+
+  function updateStepChecks() {
+    const colors = renderedColors();
+    const tasks = taskDoneMap();
+    const checks = {
+      find7: foundSeven,
+      green7: isGreen(colors[7])
+    };
+    document.querySelectorAll('.checklist li[data-check]').forEach(li => {
+      li.classList.toggle('is-done', !!checks[li.dataset.check]);
+    });
+    const stepperDone = {
+      1: foundSeven,
+      2: isGreen(colors[7]),
+      3: tasks.one && tasks.sequence && tasks.christmas
+    };
+    document.querySelectorAll('.step-btn').forEach(btn => {
+      btn.classList.toggle('is-done', !!stepperDone[Number(btn.dataset.goto)]);
+    });
+  }
+
+  function renderMiniBlocks() {
+    const indexHost = document.getElementById('indexBlock');
+    const colorHost = document.getElementById('colorBlock');
+    if (!indexHost || !colorHost) return;
+    indexHost.replaceChildren();
+    colorHost.replaceChildren();
+    if (step === 3) return;
+    const host = step === 2 ? colorHost : indexHost;
+    const selected = effectiveSelected();
+    const colors = renderedColors();
+    const parts = [
+      t('setPixel1'),
+      makeInput('index', 'ariaIndex', 3, selected === null ? '' : String(selected),
+        { type: 'number', min: 0, max: parseCount() - 1 }),
+      t('setPixel2')
+    ];
+    if (step === 2) {
+      const current = selected !== null && isLitColor(colors[selected])
+        ? colorLabel(colors[selected]) : colorLabel(state.armed);
+      parts.push(makeInput('color', 'ariaColor', 10, state.inputs.color || current,
+        { hintText: t('colorInputHint') }));
+    } else {
+      parts.push({ slot: t('colorSlotLabel') });
+    }
+    mkBlock(parts, 'neo', { strip: true, parent: host, compact: true });
+  }
+
+  /* ---- Drag-in block builder. Blocks are data; preview is evaluated live. ---- */
+  const BLOCK_TYPES = {
+    setPixel: { cat: 'neo', body: false, label: 'palSet' },
+    show: { cat: 'neo', body: false, label: 'palShow' },
+    repeat: { cat: 'loops', body: true, elseBody: false, label: 'palRepeat' },
+    forLoop: { cat: 'loops', body: true, elseBody: false, label: 'palFor' },
+    ifBlock: { cat: 'logic', body: true, elseBody: true, label: 'palIf' }
+  };
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function makeNode(type) {
+    const node = { id: nextNodeId++, type, fields: {} };
+    if (type === 'setPixel') node.fields = { index: '0', color: lang === 'zh' ? '紅色' : 'red' };
+    else if (type === 'repeat') { node.fields = { times: '4' }; node.body = []; }
+    else if (type === 'forLoop') { node.fields = { from: '0', to: '23' }; node.body = []; }
+    else if (type === 'ifBlock') { node.fields = { condition: 'i % 2 = 0' }; node.body = []; node.elseBody = []; }
+    return node;
+  }
+  function childList(node, part) {
+    if (!node) return null;
+    if (part === 'else') { if (!node.elseBody) node.elseBody = []; return node.elseBody; }
+    if (!node.body) node.body = [];
+    return node.body;
+  }
+  function findNode(id, list) {
+    list = list || program;
+    for (const node of list) {
+      if (node.id === id) return node;
+      if (node.body) { const hit = findNode(id, node.body); if (hit) return hit; }
+      if (node.elseBody) { const hit = findNode(id, node.elseBody); if (hit) return hit; }
+    }
+    return null;
+  }
+  function listFor(parentId, part) {
+    if (parentId === null || parentId === '') return program;
+    return childList(findNode(Number(parentId)), part);
+  }
+  function listAndIndex(id, list) {
+    list = list || program;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === id) return { list, index: i };
+      const node = list[i];
+      if (node.body) { const hit = listAndIndex(id, node.body); if (hit) return hit; }
+      if (node.elseBody) { const hit = listAndIndex(id, node.elseBody); if (hit) return hit; }
+    }
+    return null;
+  }
+  function isWithin(node, id) {
+    if (!node) return false;
+    if (node.id === id) return true;
+    return (node.body && node.body.some(n => isWithin(n, id))) ||
+      (node.elseBody && node.elseBody.some(n => isWithin(n, id)));
+  }
+
+  /* Tiny expression reader: numbers, i, + - * / %, comparisons. No eval(). */
+  function evalExpr(text, vars) {
+    const src = String(text == null ? '' : text);
+    const tokens = [];
+    const re = /\s*(\d+(?:\.\d+)?|[A-Za-z_]\w*|<=|>=|==|!=|[()+\-*/%<>=])/g;
+    let match, consumed = '';
+    while ((match = re.exec(src))) { tokens.push(match[1]); consumed += match[0].trim(); }
+    if (consumed !== src.replace(/\s+/g, '') || !tokens.length) return NaN;
+    let at = 0;
+    const peek = () => tokens[at];
+    const take = () => tokens[at++];
+    function primary() {
+      const tok = take();
+      if (tok === '(') { const value = comparison(); if (take() !== ')') return NaN; return value; }
+      if (tok === '-') return -primary();
+      if (tok === '+') return primary();
+      if (tok === undefined) return NaN;
+      if (/^\d/.test(tok)) return Number(tok);
+      if (tok === 'true') return true;
+      if (tok === 'false') return false;
+      if (/^[A-Za-z_]/.test(tok)) return Object.prototype.hasOwnProperty.call(vars, tok) ? vars[tok] : NaN;
+      at--;
+      return NaN;
+    }
+    function product() {
+      let value = primary();
+      while (peek() === '*' || peek() === '/' || peek() === '%') {
+        const op = take(), right = primary();
+        if (!Number.isFinite(value) || !Number.isFinite(right)) return NaN;
+        value = op === '*' ? value * right : op === '/' ? value / right : value % right;
+      }
+      return value;
+    }
+    function sum() {
+      let value = product();
+      while (peek() === '+' || peek() === '-') {
+        const op = take(), right = product();
+        if (!Number.isFinite(value) || !Number.isFinite(right)) return NaN;
+        value = op === '+' ? value + right : value - right;
+      }
+      return value;
+    }
+    function comparison() {
+      let value = sum();
+      const op = peek();
+      if (['=', '==', '!=', '<', '>', '<=', '>='].includes(op)) {
+        take();
+        const right = sum();
+        if (op === '=' || op === '==') value = value === right;
+        else if (op === '!=') value = value !== right;
+        else if (op === '<') value = value < right;
+        else if (op === '>') value = value > right;
+        else if (op === '<=') value = value <= right;
+        else value = value >= right;
+      }
+      return value;
+    }
+    const result = comparison();
+    return at === tokens.length ? result : NaN;
+  }
+
+  function evaluateProgram() {
+    const colors = Array(COUNT).fill(null);
+    let hasPaint = false;
+    const vars = {};
+    let budget = 6000;
+    function runNode(node) {
+      if (!node || budget-- <= 0) return;
+      if (node.type === 'setPixel') {
+        const index = evalExpr(node.fields.index, vars);
+        const color = parseColor(node.fields.color);
+        if (Number.isInteger(index) && index >= 0 && index < COUNT && color) {
+          colors[index] = isLitColor(color) ? color : null;
+          hasPaint = true;
+        }
+      } else if (node.type === 'repeat') {
+        const times = Math.max(0, Math.min(200, Math.floor(evalExpr(node.fields.times, vars)) || 0));
+        for (let k = 0; k < times; k++) runList(node.body || []);
+      } else if (node.type === 'forLoop') {
+        let from = evalExpr(node.fields.from, vars), to = evalExpr(node.fields.to, vars);
+        if (!Number.isFinite(from) || !Number.isFinite(to)) return;
+        from = Math.floor(from); to = Math.floor(to);
+        const stride = to >= from ? 1 : -1;
+        let steps = 0;
+        for (let i = from; stride > 0 ? i <= to : i >= to; i += stride) {
+          if (steps++ > 200 || budget-- <= 0) break;
+          vars.i = i;
+          runList(node.body || []);
+        }
+        delete vars.i;
+      } else if (node.type === 'ifBlock') {
+        const ok = !!evalExpr(node.fields.condition, vars);
+        runList(ok ? (node.body || []) : (node.elseBody || []));
+      }
+    }
+    function runList(list) { for (const node of list) { if (budget-- <= 0) return; runNode(node); } }
+    runList(program);
+    return { hasPaint, colors };
+  }
+  function refreshProgramPreview() { programPreview = evaluateProgram(); }
+
+  function fieldValid(node, key, value) {
+    if (node.type === 'setPixel' && key === 'color') return !!parseColor(value);
+    const result = evalExpr(value, { i: 2 });
+    if (key === 'condition') return typeof result === 'boolean' || Number.isFinite(result);
+    return Number.isFinite(result);
+  }
+
+  function fieldInput(node, key, ariaKey) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'slot-input';
+    input.value = node.fields[key] == null ? '' : node.fields[key];
+    input.dataset.field = key;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('aria-label', t(ariaKey));
+    const mark = () => input.setAttribute('aria-invalid', String(!fieldValid(node, key, input.value)));
+    mark();
+    input.addEventListener('input', () => {
+      node.fields[key] = input.value;
+      mark();
+      refreshProgramPreview();
+      renderBoardOnly();
+    });
+    return input;
+  }
+
+  function renderBody(node, part) {
+    const body = el('div', 'ws-body dropzone');
+    body.dataset.parent = String(node.id);
+    body.dataset.part = part;
+    body.dataset.empty = t('dropHere');
+    (childList(node, part) || []).forEach(child => body.append(renderNode(child)));
+    return body;
+  }
+
+  function renderNode(node) {
+    const def = BLOCK_TYPES[node.type];
+    const block = el('div', 'ws-block cat-' + def.cat);
+    block.dataset.nodeId = String(node.id);
+    const row = el('div', 'ws-row');
+    const label = text => { if (text) row.append(el('span', '', text)); };
+
+    if (node.type === 'setPixel') {
+      label(t('setPixel1'));
+      row.append(fieldInput(node, 'index', 'ariaIndex'));
+      label(t('setPixel2'));
+      row.append(fieldInput(node, 'color', 'ariaColor'));
+    } else if (node.type === 'show') {
+      label(t('show'));
+    } else if (node.type === 'repeat') {
+      label(t('repeat'));
+      row.append(fieldInput(node, 'times', 'ariaRepeatCount'));
+      label(t('times'));
+    } else if (node.type === 'forLoop') {
+      label('i ' + t('forFrom'));
+      row.append(fieldInput(node, 'from', 'ariaLoopStart'));
+      label(t('forTo'));
+      row.append(fieldInput(node, 'to', 'ariaLoopEnd'));
+    } else if (node.type === 'ifBlock') {
+      label(t('ifWord'));
+      row.append(fieldInput(node, 'condition', 'ariaCondition'));
+    }
+
+    const tools = el('div', 'ws-tools');
+    const handle = el('button', 'ws-handle', '⠿');
+    handle.type = 'button';
+    handle.setAttribute('aria-label', t('moveBlock'));
+    handle.title = t('moveBlock');
+    tools.append(handle);
+    const del = el('button', '', '×');
+    del.type = 'button';
+    del.setAttribute('aria-label', t('deleteBlock'));
+    del.title = t('deleteBlock');
+    del.addEventListener('click', () => {
+      const hit = listAndIndex(node.id);
+      if (hit) { hit.list.splice(hit.index, 1); programStructureChanged(); }
+    });
+    tools.append(del);
+    row.append(tools);
+
+    block.append(row);
+    if (def.body) block.append(renderBody(node, 'body'));
+    if (def.elseBody) {
+      block.append(el('div', 'ws-else-label', t('elseWord')));
+      block.append(renderBody(node, 'else'));
+    }
+    return block;
+  }
+
+  function renderSetupBlock() {
+    const host = document.getElementById('setupBlock');
+    if (!host) return;
+    if (host.dataset.lang === lang && host.childElementCount) return;
+    host.dataset.lang = lang;
+    host.replaceChildren();
+    mkBlock([t('create1'), makeInput('pin', 'ariaPin', 3, state.inputs.pin, { hintText: 'P0' }),
+      t('create2'), makeInput('count', 'ariaCount', 3, state.inputs.count, { type: 'number', min: 1, max: COUNT }),
+      t('create3'), fixedValue('RGB+W'), t('create4')], 'neo', { compact: true, parent: host });
+    mkBlock([t('brightness'), makeInput('brightness', 'ariaBrightness', 4, state.inputs.brightness,
+      { type: 'number', min: 0, max: 255 })], 'neo', { strip: true, parent: host });
+  }
+
+  function renderPalette() {
+    const host = document.getElementById('palette');
+    if (!host) return;
+    host.replaceChildren();
+    Object.keys(BLOCK_TYPES).forEach(type => {
+      const def = BLOCK_TYPES[type];
+      const btn = el('button', 'pal-block pal-' + def.cat);
+      btn.type = 'button';
+      btn.dataset.type = type;
+      btn.append(el('span', 'pal-plus', '＋'), el('span', '', t(def.label)));
+      host.append(btn);
+    });
+  }
+
+  function renderWorkspace() {
+    const ws = document.getElementById('ws');
+    if (!ws) return;
+    renderSetupBlock();
+    ws.replaceChildren();
+    program.forEach(node => ws.append(renderNode(node)));
+    const empty = document.getElementById('wsEmpty');
+    if (empty) empty.hidden = program.length > 0;
+    refreshProgramPreview();
+    updateStructure();
+  }
+
+  function programStructureChanged() {
+    renderWorkspace();
+    renderBoardOnly();
+  }
+  function programValueChanged() {
+    refreshProgramPreview();
+    renderBoardOnly();
+  }
+
+  function insertionIndex(zone, y) {
+    const kids = [...zone.children].filter(child => child.classList && child.classList.contains('ws-block'));
+    for (let i = 0; i < kids.length; i++) {
+      const rect = kids[i].getBoundingClientRect();
+      if (y < rect.top + rect.height / 2) return i;
+    }
+    return kids.length;
+  }
+
+  let drag = null;
+  function zoneAt(x, y) {
+    const hit = document.elementFromPoint(x, y);
+    const zone = hit ? hit.closest('.dropzone') : null;
+    const root = document.getElementById('ws');
+    return zone && root && root.contains(zone) ? zone : null;
+  }
+  function highlightZone(zone) {
+    document.querySelectorAll('.dropzone.drop-hot').forEach(el => { if (el !== zone) el.classList.remove('drop-hot'); });
+    if (zone) zone.classList.add('drop-hot');
+  }
+  function beginDrag(info, event) {
+    if (event.button !== undefined && event.button > 0) return;
+    drag = {
+      kind: info.kind, type: info.type, id: info.id,
+      x0: event.clientX, y0: event.clientY, moved: false, ghost: null
+    };
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+  }
+  function onDragMove(event) {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.x0, event.clientY - drag.y0) > 6) {
+      drag.moved = true;
+      if (drag.kind === 'move') {
+        const block = document.querySelector(`.ws-block[data-node-id="${drag.id}"]`);
+        if (block) { drag.ghost = block.cloneNode(true); block.classList.add('is-dragging'); }
+      } else {
+        const def = BLOCK_TYPES[drag.type];
+        drag.ghost = el('div', 'ws-block cat-' + def.cat + ' drag-ghost');
+        const row = el('div', 'ws-row');
+        row.append(el('span', 'pal-plus', '＋'), el('span', '', t(def.label)));
+        drag.ghost.append(row);
+      }
+      if (drag.ghost) {
+        drag.ghost.style.width = '220px';
+        document.body.append(drag.ghost);
+      }
+    }
+    if (drag.moved && drag.ghost) {
+      drag.ghost.style.left = (event.clientX + 10) + 'px';
+      drag.ghost.style.top = (event.clientY + 6) + 'px';
+      highlightZone(zoneAt(event.clientX, event.clientY));
+    }
+  }
+  function onDragEnd(event) {
+    window.removeEventListener('pointermove', onDragMove);
+    window.removeEventListener('pointerup', onDragEnd);
+    window.removeEventListener('pointercancel', onDragEnd);
+    const current = drag;
+    drag = null;
+    if (!current) return;
+    if (current.ghost) current.ghost.remove();
+    document.querySelectorAll('.dropzone.drop-hot').forEach(zone => zone.classList.remove('drop-hot'));
+    document.querySelectorAll('.ws-block.is-dragging').forEach(block => block.classList.remove('is-dragging'));
+    if (!current.moved) {
+      if (current.kind === 'new') {
+        program.splice(program.length, 0, makeNode(current.type));
+        programStructureChanged();
+      }
+      return;
+    }
+    const zone = zoneAt(event.clientX, event.clientY);
+    if (!zone) return;
+    const parentId = zone.dataset.parent === '' || zone.dataset.parent === undefined ? null : Number(zone.dataset.parent);
+    const part = zone.dataset.part || 'root';
+    const targetList = listFor(parentId, part);
+    if (!targetList) return;
+    let insertAt = insertionIndex(zone, event.clientY);
+    if (current.kind === 'new') {
+      targetList.splice(Math.min(insertAt, targetList.length), 0, makeNode(current.type));
+      programStructureChanged();
+      return;
+    }
+    const source = listAndIndex(current.id);
+    if (!source) return;
+    if (parentId !== null && isWithin(findNode(parentId), current.id)) return;
+    const node = source.list[source.index];
+    const sameList = targetList === source.list;
+    source.list.splice(source.index, 1);
+    if (sameList && source.index < insertAt) insertAt--;
+    targetList.splice(Math.max(0, Math.min(insertAt, targetList.length)), 0, node);
+    programStructureChanged();
+  }
+
+  const paletteHost = document.getElementById('palette');
+  if (paletteHost) {
+    paletteHost.addEventListener('pointerdown', event => {
+      const btn = event.target.closest('.pal-block');
+      if (!btn) return;
+      event.preventDefault();
+      beginDrag({ kind: 'new', type: btn.dataset.type }, event);
+    });
+  }
+  const workspaceHost = document.getElementById('ws');
+  if (workspaceHost) {
+    workspaceHost.addEventListener('pointerdown', event => {
+      const handle = event.target.closest('.ws-handle');
+      if (!handle) return;
+      const block = handle.closest('.ws-block');
+      if (!block) return;
+      event.preventDefault();
+      beginDrag({ kind: 'move', id: Number(block.dataset.nodeId) }, event);
+    });
+  }
+  const resetProgramBtn = document.getElementById('resetProgram');
+  if (resetProgramBtn) {
+    resetProgramBtn.addEventListener('click', () => {
+      program = [];
+      nextNodeId = 1;
+      programStructureChanged();
+    });
+  }
+
+  function renderBoardOnly() {
+    draw();
+    updateBoardText();
+    updateTasks();
+    updateStructure();
+    updateReadout();
+    validateInputs();
+    updateStepChecks();
+  }
+  function render() {
+    renderTips();
+    renderedPatternKind = patternKind();
+    renderBoardOnly();
+    renderMiniBlocks();
+    updateStepNav();
+  }
+
+  function setStep(n) {
+    step = Math.max(1, Math.min(3, n));
+    document.body.dataset.step = String(step);
+    document.querySelectorAll('.step-body').forEach(el => {
+      el.hidden = Number(el.dataset.step) !== step;
+    });
+    document.querySelectorAll('.step-btn').forEach(btn => {
+      const s = Number(btn.dataset.goto);
+      btn.classList.toggle('is-current', s === step);
+      btn.setAttribute('aria-current', s === step ? 'step' : 'false');
+    });
+    if (step === 3) {
+      renderPalette();
+      renderWorkspace();
+    }
+    render();
+  }
+  function updateStepNav() {
+    const prev = document.getElementById('prevStep');
+    const next = document.getElementById('nextStep');
+    if (!prev || !next) return;
+    prev.disabled = step === 1;
+    next.hidden = step === 3;
+    if (step !== 3) next.textContent = step === 1 ? t('nextTo2') : t('nextTo3');
+  }
+
+  function selectOnly(i) {
+    state.selected = i;
+    state.inputs.index = String(i);
+    if (i === 7) foundSeven = true;
+    render();
+  }
+
+  function paint(i, hex) {
+    state.colors = renderedColors();
+    state.typedPixels = {};
+    state.activeTypedIndex = null;
+    state.colors[i] = isLitColor(hex) ? hex : null;
+    state.selected = i;
+    state.inputs.index = String(i);
+    state.inputs.color = isLitColor(hex) ? colorLabel(hex) : '';
+    state.inputs.repeatCount = '';
+    state.inputs.loopStart = '0';
+    state.inputs.loopColor = '';
+    if (isLitColor(hex)) {
+      state.armed = hex;
+      custom.value = hex;
+      document.querySelectorAll('.swatch').forEach(s => {
+        const active = s.dataset.color.toUpperCase() === hex.toUpperCase();
+        s.dataset.armed = String(active);
+        s.setAttribute('aria-pressed', String(active));
+      });
+    }
+    render();
+  }
+
+  function ledAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left) / rect.width * W;
+    const y = (clientY - rect.top) / rect.height * H;
+    let best = null, bestD = 36;
+    for (let i = 0; i < COUNT; i++) {
+      const p = ledPos(i);
+      const d = Math.hypot(x - p.x, y - p.y);
+      if (d < bestD) { best = i; bestD = d; }
+    }
+    return best;
+  }
+
+  canvas.addEventListener('click', e => {
+    const i = ledAt(e.clientX, e.clientY);
+    if (i === null || i >= parseCount()) return;
+    if (step === 3) selectOnly(i);
+    else if (step === 1) selectOnly(i);
+    else paint(i, parseColor(state.inputs.color) || state.armed);
+  });
+  canvas.addEventListener('keydown', e => {
+    const activeCount = parseCount();
+    const current = effectiveSelected();
+    let i = current === null ? 0 : current;
+    if (e.key === 'ArrowRight') i = current === null ? 0 : (i + 1) % activeCount;
+    else if (e.key === 'ArrowLeft') i = current === null ? 0 : (i + activeCount - 1) % activeCount;
+    else if (e.key === 'Home') i = 0;
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (step === 1 || step === 3) selectOnly(i);
+      else paint(i, parseColor(state.inputs.color) || state.armed);
+      return;
+    } else return;
+    e.preventDefault();
+    selectOnly(i);
+  });
+
+  document.querySelectorAll('.step-btn').forEach(btn => {
+    btn.addEventListener('click', () => setStep(Number(btn.dataset.goto)));
+  });
+  document.getElementById('prevStep').addEventListener('click', () => setStep(step - 1));
+  document.getElementById('nextStep').addEventListener('click', () => setStep(step + 1));
+
+  document.getElementById('swatches').addEventListener('click', e => {
+    const btn = e.target.closest('.swatch'); if (!btn) return;
+    state.armed = btn.dataset.color;
+    state.inputs.color = state.armed ? colorLabel(state.armed) : '';
+    if (state.armed) custom.value = state.armed;
+    document.querySelectorAll('.swatch').forEach(s => {
+      s.dataset.armed = String(s === btn);
+      s.setAttribute('aria-pressed', String(s === btn));
+    });
+    const sel = effectiveSelected();
+    if (sel !== null) paint(sel, state.armed);
+    else render();
+  });
+  const custom = document.getElementById('custom');
+  custom.addEventListener('input', () => {
+    state.armed = custom.value;
+    state.inputs.color = custom.value;
+    document.querySelectorAll('.swatch').forEach(s => {
+      s.dataset.armed = 'false';
+      s.setAttribute('aria-pressed', 'false');
+    });
+    const sel = effectiveSelected();
+    if (sel !== null) paint(sel, state.armed);
+    else render();
+  });
+  document.getElementById('clear').addEventListener('click', () => {
+    state.colors = Array(COUNT).fill(null);
+    state.selected = null;
+    state.activeTypedIndex = null;
+    state.inputs.index = '';
+    state.inputs.color = '';
+    state.inputs.repeatCount = '';
+    state.inputs.loopStart = '0';
+    state.inputs.loopColor = '';
+    state.inputs.condition = '';
+    state.typedPixels = {};
+    render();
+  });
+
+  function applyLang() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+    document.title = lang === 'zh' ? 'ROB0150 課堂燈環 · 積木貼士' : 'ROB0150 classroom ring · block tips';
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+      el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    });
+    const btn = document.getElementById('lang');
+    btn.textContent = t('langTo');
+    btn.setAttribute('aria-label', t('langAria'));
+    updateFullscreenLabel();
+    renderPalette();
+    setStep(step);
+  }
+  document.getElementById('lang').addEventListener('click', () => {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    applyLang();
+  });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>
