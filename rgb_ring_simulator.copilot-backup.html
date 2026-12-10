@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROB0150 課堂燈環 · 積木工作坊</title>
+  <style>
+    :root { --ink:#1b1d1f; --muted:#6f7478; --paper:#f7f5ef; --panel:#fff; --line:#d8d3c7; --gold:#b68a3a; --red:#e74c3c; --green:#008a00; --blue:#2699bf; --logic:#7d4c97; --blue-bg:#edf6f8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:"Avenir Next","PingFang TC","Microsoft JhengHei",sans-serif; }
+    button, input { font:inherit; }
+    button { cursor:pointer; }
+    button:focus-visible, input:focus-visible { outline:3px solid #b68a3a; outline-offset:2px; }
+    [hidden] { display:none !important; }
+
+    .topbar { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 28px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.92); }
+    .brand { font-size:13px; color:var(--muted); }
+    .top-actions { display:flex; gap:8px; }
+    .btn { min-height:44px; border:1px solid var(--line); border-radius:8px; background:white; padding:8px 14px; color:var(--ink); }
+    .btn.primary { border-color:var(--gold); background:var(--gold); color:white; }
+
+    main { max-width:1400px; margin:auto; padding:24px 28px 40px; }
+    h1 { max-width:900px; margin:0 0 18px; font-family:"Futura","Avenir Next",sans-serif; font-size:clamp(34px,4.4vw,64px); line-height:1.05; text-wrap:balance; }
+
+    .stepper { display:flex; margin-bottom:20px; border-bottom:1px solid var(--line); }
+    .step-btn { flex:1; min-height:56px; border:0; border-bottom:3px solid transparent; background:none; color:var(--muted); text-align:left; font-weight:700; }
+    .step-btn.current { border-bottom-color:var(--gold); color:var(--ink); }
+    .step-num { display:inline-grid; width:30px; height:30px; margin-right:8px; place-items:center; border:1px solid currentColor; border-radius:50%; }
+
+    .layout { display:grid; grid-template-columns:minmax(420px,1.08fr) minmax(360px,.92fr); gap:24px; align-items:start; }
+    .board-bay, .lesson-panel { border:1px solid var(--line); border-radius:18px; background:var(--panel); }
+    .board-bay { position:relative; min-height:620px; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
+    .board-toolbar { width:100%; min-height:58px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-bottom:1px solid var(--line); }
+    .paint-status { font-size:13px; color:var(--muted); }
+    .swatches { display:flex; gap:6px; }
+    .swatch { width:44px; height:44px; border:2px solid white; border-radius:50%; box-shadow:0 0 0 1px #bbb; }
+    .swatch[aria-pressed="true"] { box-shadow:0 0 0 3px var(--ink); }
+    #ring { width:min(560px,100%); aspect-ratio:1; touch-action:none; }
+    .board-meta { position:absolute; left:16px; bottom:12px; font-family:Menlo,monospace; font-size:11px; color:#737980; }
+
+    .lesson-panel { min-height:620px; padding:22px; }
+    .kicker { margin:0 0 8px; color:var(--gold); font-size:12px; font-weight:800; }
+    .lesson-panel h2 { margin:0 0 8px; font-size:28px; }
+    .lede { margin:0 0 16px; color:var(--muted); line-height:1.65; }
+    .index-readout { margin:14px 0; padding:14px; border-left:4px solid var(--gold); background:#faf7ef; font-family:Menlo,monospace; font-size:18px; }
+    .check { display:flex; align-items:flex-start; gap:10px; margin:10px 0; }
+    .check.done { color:#2d6a2d; }
+    .check-mark { width:24px; height:24px; display:inline-grid; flex:none; place-items:center; border:1px solid var(--line); border-radius:50%; }
+    .check.done .check-mark { border-color:#2d6a2d; background:#2d6a2d; color:white; }
+
+    .palette { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0 14px; }
+    .block-chip { min-height:48px; border:0; border-radius:6px; padding:8px 10px; color:white; font-family:Menlo,"PingFang TC",monospace; font-size:12px; text-align:left; }
+    .chip-neo { background:var(--blue); }
+    .chip-loop { background:var(--green); }
+    .chip-logic { background:var(--logic); }
+    .chip-show { background:#008c95; }
+
+    .workspace { min-height:220px; padding:12px; border:1px solid var(--line); border-radius:10px; background:#e9ebe4; }
+    .workspace-hat { width:max-content; max-width:100%; margin-bottom:8px; border-radius:10px 10px 4px 4px; background:#2677c5; color:white; padding:8px 12px; font-family:Menlo,monospace; font-size:12px; }
+    .dropzone { min-height:62px; border:2px dashed transparent; border-radius:8px; }
+    .dropzone.dragging { border-color:var(--gold); background:#fff7df; }
+    .ws-block { margin:5px 0; border-radius:5px; background:var(--blue); color:white; font-family:Menlo,"PingFang TC",monospace; font-size:12px; }
+    .ws-block.loop { background:var(--green); }
+    .ws-block.logic { background:var(--logic); }
+    .ws-row { min-height:48px; display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:6px 8px; }
+    .ws-row input { width:76px; min-height:44px; border:0; border-radius:4px; padding:6px; background:white; color:var(--ink); }
+    .ws-tools { margin-left:auto; }
+    .ws-tools button { width:44px; height:44px; border:0; border-radius:4px; background:rgba(0,0,0,.18); color:white; }
+    .ws-body { min-height:52px; margin:0 7px 7px 16px; padding:6px; border-left:3px solid rgba(0,0,0,.25); background:rgba(0,0,0,.12); }
+
+    .actions { display:flex; gap:8px; margin-top:14px; }
+    .actions .btn { flex:1; }
+    .run-status { min-height:48px; margin-top:12px; padding:10px 12px; border:1px solid var(--line); border-radius8px; background:#fafafa; color:var(--muted); }
+    .run-status.correct { border-color:#398139; background:#eff7ef; color:#286028; }
+    .run-status.wrong { border-color:#b3261e; background:#fff3f1; color:#8a211a; }
+
+    .guide { margin-top:14px; padding:12px; border:1px solid var(--line); border-radius10px; background:#fafafa; }
+    .guide h3 { margin:0 0 8px; font-size14px; }
+    .guide ol { margin:0; padding-left:22px; color:var(--muted); font-size13px; line-height1.55; }
+    .guide li.done { color:#286028; }
+
+    .nav { display:flex; justify-content:space-between; gap:8px; margin-top:16px; }
+    .nav .btn { min-width:120px; }
+
+    @media (max-width:900px) {
+      main { padding:16px; }
+      .topbar { height:auto; min-height64px; padding:10px 16px; }
+      .brand { max-width220px; }
+      .layout { grid-template-columns:1fr; }
+      .board-bay { min-height:0; }
+      #ring { max-width520px; }
+      .lesson-panel { min-height:0; }
+    }
+    @media (max-width:520px) {
+      h1 { font-size:34px; }
+      .topbar { align-items:flex-start; }
+      .brand { font-size11px; }
+      .top-actions .btn { padding:8px 10px; }
+      .step-btn { font-size12px; }
+      .step-num { width26px; height26px; }
+      .palette { grid-template-columns:1fr; }
+      .board-toolbar { align-items:flex-start; flex-direction:column; }
+      .swatches { flex-wrap:wrap; }
+      .lesson-panel { padding16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">元朗商會中學 · 互動體驗堂 · 電腦科代碼探索</div>
+    <div class="top-actions">
+      <button class="btn primary" id="makecode">去 MakeCode</button>
+      <button class="btn" id="lang">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <h1>撳一粒 LED，睇下程式點寫。</h1>
+    <nav class="stepper" aria-label="學習步驟">
+      <button class="step-btn current" data-step="1"><span class="step-num">1</span><span>搵 index</span></button>
+      <button class="step-btn" data-step="2"><span class="step-num">2</span><span>轉顏色</span></button>
+      <button class="step-btn" data-step="3"><span class="step-num">3</span><span>用積木</span></button>
+    </nav>
+
+    <div class="layout">
+      <section class="board-bay">
+        <div class="board-toolbar" id="boardToolbar">
+          <div class="paint-status" id="paintStatus">撳一粒 LED，睇下佢係第幾號。</div>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <canvas id="ring" width="560" height="560" tabindex="0" aria-label="24粒 LED燈環"></canvas>
+        <div class="board-meta">24 RGB LED · micro:bit · P0 / 24 / RGB+W / 100</div>
+      </section>
+
+      <section class="lesson-panel">
+        <div id="step1" class="step">
+          <p class="kicker">第一步 · 共三步</p>
+          <h2>搵出每粒燈嘅 index</h2>
+          <p class="lede">LED 0 喺正上方，之後順時針數到 23。撳板上嘅燈睇 index。</p>
+          <div class="index-readout" id="indexReadout">未揀 LED</div>
+          <div class="check" id="checkFind"><span class="check-mark">✓</span><span>搵出 7 號 LED。</span></div>
+        </div>
+
+        <div id="step2" class="step" hidden>
+          <p class="kicker">第二步 · 共三步</p>
+          <h2>幫嗰粒燈轉顏色</h2>
+          <p class="lede">揀顏色筆，再撳 LED 上色。顏色筆喺電路板上面。</p>
+          <div class="check" id="checkGreen"><span class="check-mark">✓</span><span>將 7 號 LED 油做綠色。</span></div>
+        </div>
+
+        <div id="step3" class="step" hidden>
+          <p class="kicker">第三步 · 共三步</p>
+          <h2>砌積木，然後執行</h2>
+          <p class="lede">拖積木去工作區，改白色格仔；完成後按「執行」，左邊先會顯示結果。</p>
+
+          <div class="palette" id="palette">
+            <button class="block-chip chip-neo" data-type="set">＋ 設定顏色：像素 2 = 紅色</button>
+            <button class="block-chip chip-show" data-type="show">＋ 刷新顯示</button>
+            <button class="block-chip chip-loop" data-type="repeat">＋ 重複 4 次</button>
+            <button class="block-chip chip-loop" data-type="for">＋ 循環 i 由 0 到 23</button>
+            <button class="block-chip chip-logic" data-type="if">＋ 如果 i % 2 = 0，否則</button>
+          </div>
+
+          <div class="workspace">
+            <div class="workspace-hat">當開始時</div>
+            <div id="workspace" class="dropzone"></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" id="clearCode">清除積木</button>
+            <button class="btn primary" id="runCode">執行程式 ▶</button>
+          </div>
+          <div class="run-status" id="runStatus" aria-live="polite">尚未執行。砌好積木後按「執行程式」。</div>
+
+          <div class="guide">
+            <h3>任務指引（按執行後檢查）</h3>
+            <ol>
+              <li id="guide1">任務一：加「設定顏色」，將像素改成 2，顏色改成紅色，再加「刷新顯示」。</li>
+              <li id="guide2">任務二：用「循環 i 由 0 到 23」，入面加「設定顏色」，像素填 i，顏色填紅色，再刷新顯示。</li>
+              <li id="guide3">任務三：用循環 i 由 0 到 23，入面加「如果 i % 2 = 0」，紅色放 if，綠色放否則，再刷新顯示。</li>
+            </ol>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="btn" id="prev">上一步</button>
+          <button class="btn primary" id="next">下一步</button>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <script>
+  (() => {
+    const COUNT=24, W=560,H=560;
+    const canvas=document.getElementById('ring'), ctx=canvas.getContext('2d');
+    let step=1, selected=null, armed='#E74C3C', found=false, green=false, executed=false;
+    let colors=Array(COUNT).fill(null), program=[];
+
+    const palette={
+      '#E74C3C':'紅色','#2ECC71':'綠色','#3498DB':'藍色','#F1C40F':'黃色','#FFFFFF':'白色','#000000':'熄咗'
+    };
+    function parseColor(v){
+      if(!v)return null;
+      v=v.trim().toLower
+    };
+  </script>
+</body>
+</html>
